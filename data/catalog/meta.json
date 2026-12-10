@@ -31,6 +31,30 @@
    "items": 31059,
    "withImage": 31059,
    "bytes": 1332126
+  },
+  "lorcana": {
+   "category": 71,
+   "name": "Lorcana TCG",
+   "groups": 21,
+   "items": 4008,
+   "withImage": 4008,
+   "bytes": 215848
+  },
+  "onepiece": {
+   "category": 68,
+   "name": "One Piece Card Game",
+   "groups": 92,
+   "items": 8042,
+   "withImage": 8042,
+   "bytes": 402824
+  },
+  "fab": {
+   "category": 62,
+   "name": "Flesh & Blood TCG",
+   "groups": 111,
+   "items": 11293,
+   "withImage": 11293,
+   "bytes": 547832
   }
  }
 }
