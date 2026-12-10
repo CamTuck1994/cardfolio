@@ -1,0 +1,20 @@
+{
+ "built": {
+  "cyberpunk": {
+   "category": 92,
+   "name": "Cyberpunk TCG",
+   "groups": 15,
+   "items": 545,
+   "withImage": 545,
+   "bytes": 26810
+  },
+  "dbs-fusion": {
+   "category": 80,
+   "name": "Dragon Ball Super Fusion World",
+   "groups": 55,
+   "items": 4574,
+   "withImage": 4574,
+   "bytes": 227983
+  }
+ }
+}
