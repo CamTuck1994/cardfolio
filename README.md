@@ -1,5 +1,7 @@
 # Centring checker
 
+**Live demo: https://camtuck1994.github.io/centring-checker/**
+
 A browser tool for measuring the centring of trading cards and checking it against grading company limits.
 
 ## What it does
