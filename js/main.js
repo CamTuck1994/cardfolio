@@ -6,6 +6,8 @@ import scan from './views/scan.js';
 import grade from './views/grade.js';
 import settings from './views/settings.js';
 
+import { photosReady } from './photos.js';
+
 initTheme();
 
 const routes = {
@@ -42,5 +44,6 @@ function route() {
   window.scrollTo(0, 0);
 }
 
+// Wait briefly for saved scans to load so cards show them on first paint.
 window.addEventListener('hashchange', route);
-route();
+Promise.race([photosReady, new Promise((r) => setTimeout(r, 1500))]).then(route, route);

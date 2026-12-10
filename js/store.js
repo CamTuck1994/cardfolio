@@ -1,6 +1,7 @@
 // Holdings live in this browser only (localStorage). Accounts and a database come later.
 import { SAMPLE_HOLDINGS } from './sample.js';
 import { uid } from './ui.js';
+import { removePhotos } from './photos.js';
 
 const KEY = 'cardfolio.v1';
 
@@ -34,8 +35,10 @@ export function addHolding(h) {
 export function removeHolding(id) {
   state.holdings = state.holdings.filter((h) => h.id !== id);
   save();
+  removePhotos([id]);
 }
 export function removeSample() {
+  removePhotos(state.holdings.filter((h) => h.sample).map((h) => h.id));
   state.holdings = state.holdings.filter((h) => !h.sample);
   save();
 }
@@ -45,6 +48,7 @@ export function restoreSample() {
   save();
 }
 export function clearAll() {
+  removePhotos(state.holdings.map((h) => h.id));
   state.holdings = [];
   save();
 }

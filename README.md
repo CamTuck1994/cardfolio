@@ -6,14 +6,15 @@ A trading card app: track a collection's value, estimate market prices, and chec
 
 ## What works now
 - **Dashboard** – collection value, amount paid, raw vs graded split, a value chart with 1M/3M/6M/1Y ranges and a table view.
-- **Portfolio** – raw cards grouped by condition, graded cards grouped by grader and grade. Add, view and remove cards.
+- **Portfolio** – raw cards grouped by condition, graded cards grouped by grader and grade. Search the TCGdex card database to add a card with its real image, or add one by hand. Attach your own scan or photo to any card (kept privately in your browser).
 - **Grade** – centring checker with draggable guides, green/red per grader (PSA, BGS, CGC, SGC, TAG, ACE), editable criteria.
 - **Settings** – theme, CSV export, remove sample data, delete everything.
 
 ## Not built yet
 - **Scan** – photo recognition and pricing.
 - **Live prices** – prices are made-up sample data. All price access goes through `js/prices.js`, so a real source can be swapped in.
-- **Card search with official images**, accounts/sign-up, UK-only filtering.
+- Accounts/sign-up and UK-only filtering.
+- Card images come from TCGdex; their licence terms are not stated in the docs I could read, so check before launch.
 
 ## Notes
 - No build step: static HTML, CSS and ES modules. Data is stored in your browser (localStorage); photos never leave it.

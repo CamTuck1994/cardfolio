@@ -1,7 +1,7 @@
 const KEY = 'cardfolio.theme';
 
 export function getTheme() {
-  try { return localStorage.getItem(KEY) || 'system'; } catch (e) { return 'system'; }
+  try { return localStorage.getItem(KEY) || 'dark'; } catch (e) { return 'dark'; }
 }
 export function setTheme(t) {
   try { localStorage.setItem(KEY, t); } catch (e) { /* ignore */ }

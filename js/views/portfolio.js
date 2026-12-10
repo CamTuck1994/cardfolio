@@ -2,7 +2,9 @@ import { el, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANI
 import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSample } from '../store.js';
 import { priceSeries, DAYS } from '../prices.js';
 import { mountChart } from '../charts.js';
-import { cardArt } from '../cardart.js';
+import { artContent } from '../images.js';
+import { photoUrl, setPhoto, removePhoto } from '../photos.js';
+import { searchCards, getCard } from '../cards.js';
 
 export default function portfolio(root) {
   let kind = 'all';
@@ -94,7 +96,7 @@ export default function portfolio(root) {
   function tile(h) {
     const g = gain(h);
     return el('button', { type: 'button', class: 'ctile', 'aria-label': h.name + ', ' + variantLabel(h) + ', ' + gbp(value(h)) + '. Open details.', onclick: () => detail(h.id) },
-      el('div', { class: 'art' }, cardArt(h.id + h.name)),
+      el('div', { class: 'art' }, artContent(h)),
       el('div', { class: 'tmeta' }, el('span', { class: 'tname', text: h.name }), el('span', { class: 'tset', text: h.set }), el('span', { class: 'tset', text: '#' + h.number })),
       el('div', { class: 'tprice' }, el('span', { class: 'v', text: gbp(value(h)) }), h.qty > 1 ? el('span', { class: 'muted small', text: gbp(unit(h)) + ' each' }) : null),
       el('div', { class: 'tfoot' }, el('span', { class: 'pill ' + h.kind, text: variantLabel(h) }), deltaEl(g, cost(h) ? g / cost(h) : null)));
@@ -108,12 +110,33 @@ export default function portfolio(root) {
     let chart = null;
     let sure = false;
     const removeBtn = el('button', { type: 'button', class: 'danger', text: 'Remove card' });
+    const artBox = el('div', { class: 'art' });
+    const scanMsg = el('p', { class: 'err', role: 'alert' });
+    const scanInput = el('input', { type: 'file', accept: 'image/*', class: 'sr', id: 'scan-file', 'aria-label': 'Choose a photo of this card' });
+    const scanBtn = el('label', { class: 'btn', for: 'scan-file' });
+    const scanDel = el('button', { type: 'button', class: 'quiet', text: 'Remove my scan' });
+    const scanRow = el('div', { class: 'scanrow' }, scanInput, scanBtn, scanDel);
+    const drawArt = () => {
+      artBox.replaceChildren(artContent(h, 'high'));
+      const mine = !!photoUrl(h.id);
+      scanBtn.textContent = mine ? 'Replace my scan' : 'Add my scan';
+      scanDel.hidden = !mine;
+    };
+    scanInput.addEventListener('change', async () => {
+      scanMsg.textContent = '';
+      const f = scanInput.files && scanInput.files[0];
+      if (!f) return;
+      try { await setPhoto(h.id, f); drawArt(); render(); } catch (e) { scanMsg.textContent = e.message; }
+      scanInput.value = '';
+    });
+    scanDel.addEventListener('click', async () => { await removePhoto(h.id); drawArt(); render(); });
+    drawArt();
     const body = el('div', { class: 'stack' },
       el('div', { class: 'dlg-body' },
-        el('div', { class: 'art' }, cardArt(h.id + h.name)),
+        el('div', { class: 'stack' }, artBox, scanRow, scanMsg),
         el('div', { class: 'stack' },
           el('div', null, el('strong', { text: h.name }), el('span', { class: 'sub', text: h.set + ', #' + h.number })),
-          el('span', { class: 'pill ' + h.kind, style: 'align-self:flex-start', text: variantLabel(h) }),
+          el('span', { class: 'pill ' + h.kind, style: 'justify-self:start', text: variantLabel(h) }),
           el('div', { class: 'facts' },
             fact('Quantity', String(h.qty)), fact('Paid each', gbp(h.paid)), fact('Market each', gbp(unit(h))),
             fact('Value', gbp(value(h))), el('div', null, el('span', { class: 'l', text: 'Gain or loss' }), deltaEl(g, cost(h) ? g / cost(h) : null))))),
@@ -156,7 +179,49 @@ export default function portfolio(root) {
       const g = f.kind.value === 'graded';
       rawBox.hidden = g; gradedBox.hidden = !g;
     });
+    // Card database search: picking a result fills the name, set, number and image.
+    let picked = null, timer = null, ctl = null;
+    const q = el('input', { id: 'f-search', type: 'text', autocomplete: 'off', placeholder: 'Type a card name, for example Charizard' });
+    const status = el('p', { class: 'muted small', role: 'status', 'aria-live': 'polite' });
+    const results = el('div', { class: 'results' });
+    const chosen = el('div', { class: 'chosen', hidden: true });
+    const showChosen = () => {
+      chosen.hidden = !picked;
+      if (!picked) return;
+      chosen.replaceChildren(el('div', { class: 'art' }, artContent({ id: 'new', name: picked.name, img: picked.img })),
+        el('span', null, el('strong', { text: picked.name }), el('span', { class: 'sub', text: (picked.set || '') + (picked.number ? ', #' + picked.number : '') })),
+        el('button', { type: 'button', class: 'quiet', text: 'Clear', onclick: () => { picked = null; showChosen(); } }));
+    };
+    async function doSearch() {
+      const term = q.value.trim();
+      results.replaceChildren();
+      if (term.length < 2) { status.textContent = ''; return; }
+      if (ctl) ctl.abort();
+      ctl = new AbortController();
+      status.textContent = 'Searching…';
+      try {
+        const found = await searchCards(term, ctl.signal);
+        status.textContent = found.length ? found.length + ' found. Choose your card.' : 'No cards found. Check the spelling, or fill in the details below.';
+        results.replaceChildren(...found.map((c) => el('button', { type: 'button', class: 'result', 'aria-label': c.name + ', number ' + c.localId + ', ' + c.id,
+          onclick: async () => {
+            status.textContent = 'Loading ' + c.name + '…';
+            try {
+              const d = await getCard(c.id);
+              picked = d; f.name.value = d.name || c.name; f.set.value = d.set; f.number.value = d.number;
+              results.replaceChildren(); status.textContent = ''; showChosen(); f.paid.focus();
+            } catch (e) { status.textContent = 'Could not load that card. You can still fill in the details below.'; }
+          } },
+          el('div', { class: 'art' }, artContent({ id: 'r' + c.id, name: c.name, img: c.img })),
+          el('span', { class: 'rn', text: c.name }), el('span', { class: 'rs', text: '#' + c.localId + ' · ' + c.id }))));
+      } catch (e) {
+        if (e.name === 'AbortError') return;
+        status.textContent = 'Could not reach the card database. Fill in the details below instead.';
+      }
+    }
+    f.name.addEventListener('input', () => { if (picked && f.name.value.trim() !== picked.name) { picked = null; showChosen(); } });
+    q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(doSearch, 350); });
     const form = el('form', { class: 'stack', novalidate: true },
+      el('div', { class: 'wide' }, el('label', { class: 'field', for: 'f-search', text: 'Find your card' }), q, status, results, chosen),
       el('div', { class: 'form' },
         field('Card name', f.name, true), field('Set', f.set), field('Card number', f.number),
         field('Type', f.kind), rawBox, gradedBox,
@@ -187,7 +252,8 @@ export default function portfolio(root) {
       addHolding({
         name, set: f.set.value.trim() || 'Unknown set', number: f.number.value.trim() || '-', kind: f.kind.value,
         condition: graded ? undefined : f.condition.value, company: graded ? f.company.value : undefined, grade: graded ? f.grade.value.trim() : undefined,
-        qty, paid, market, paidDaysAgo
+        qty, paid, market, paidDaysAgo,
+        img: picked && picked.img ? picked.img : undefined, dbId: picked ? picked.id : undefined
       });
       d.close(); render();
     });

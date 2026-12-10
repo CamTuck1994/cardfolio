@@ -2,7 +2,7 @@ import { el, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js';
 import { getHoldings, hasSample, removeSample } from '../store.js';
 import { portfolioSeries, priceSeries, source, DAYS } from '../prices.js';
 import { mountChart } from '../charts.js';
-import { cardArt } from '../cardart.js';
+import { artContent } from '../images.js';
 
 const RANGES = [
   { id: '1M', days: 30, name: 'month' },
@@ -110,7 +110,7 @@ export default function dashboard(root) {
     const moversCard = el('section', { class: 'panel', 'aria-labelledby': 'mv-h' },
       el('h2', { id: 'mv-h', text: 'Biggest moves in the last ' + def.name }),
       el('ul', { class: 'movers' }, movers.map((m) => el('li', null,
-        el('span', { class: 'thumb' }, cardArt(m.h.id + m.h.name)),
+        el('span', { class: 'thumb' }, artContent(m.h)),
         el('span', { style: 'min-width:0' }, el('span', { class: 'nm', text: m.h.name }), el('span', { class: 'vr', text: variantLabel(m.h) })),
         deltaEl(m.change, m.frac, true)))));
 
