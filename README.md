@@ -20,5 +20,14 @@ A trading card app: track a collection's value, estimate market prices, and chec
 - Grading criteria come from third-party sources that disagree; check the links on the Grade page and edit values as needed.
 - Not affiliated with any grading company or card publisher. "Cardfolio" is a working name and needs checking before launch.
 
+## Automated tests
+64 Playwright checks run on desktop and phone sizes (`tests/`): every page loads with no console errors, nothing scrolls sideways, charts and tooltips work, cards can be added, sorted, removed and survive a reload, the centring guides move by mouse and keyboard, and settings (theme, CSV, delete) behave. One test checks that a card named with HTML is shown as plain text. They run automatically on every push through GitHub Actions.
+
+```
+npm install
+npx playwright install chromium
+npm test
+```
+
 ## Run locally
 `python3 -m http.server 8123` then open http://localhost:8123
