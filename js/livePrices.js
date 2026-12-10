@@ -16,7 +16,7 @@ const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } ca
 export const getStatus = () => read(STATUS_KEY);
 const setStatus = (ok, msg) => write(STATUS_KEY, { at: Date.now(), ok, msg });
 
-export async function fxRate(from) {
+async function rate(from) {
   const c = read(FX_KEY) || {};
   if (c[from] && Date.now() - c[from].at < FX_TTL) return c[from].rate;
   const r = await fetch(FX_URL(from));
@@ -63,7 +63,7 @@ export async function refreshPrices(onChange, force) {
         const tp = cm ? null : pickTcgplayer(p.tcgplayer);
         if (!cm && !tp) { updateHolding(h.id, { live: { none: true, at: Date.now() } }); continue; }
         const from = cm ? 'eur' : 'usd';
-        const gbp = (cm || tp).value * (await fxRate(from));
+        const gbp = (cm || tp).value * (await rate(from));
         const day = new Date().toISOString().slice(0, 10);
         const hist = (h.history || []).filter((x) => x.d !== day).concat({ d: day, gbp: Math.round(gbp * 100) / 100 }).slice(-400);
         updateHolding(h.id, {

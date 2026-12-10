@@ -2,7 +2,22 @@
 // parseCsv and mapRows are pure so they can be tested without the page.
 import { el, gbp, openDialog, uid, conditionName } from './ui.js';
 import { addHolding, removeSample, hasSample } from './store.js';
-import { fxRate } from './livePrices.js';
+
+// Own copy of the exchange-rate lookup, so this file does not depend on a newer livePrices.js
+// being loaded (browsers can briefly mix old and new cached files).
+const FX_KEY = 'cardfolio.fx.v1';
+async function fxRate(from) {
+  let c = {};
+  try { c = JSON.parse(localStorage.getItem(FX_KEY)) || {}; } catch (e) { c = {}; }
+  if (c[from] && Date.now() - c[from].at < 12 * 3600 * 1000) return c[from].rate;
+  const r = await fetch('https://api.frankfurter.dev/v2/rate/' + from + '/gbp');
+  if (!r.ok) throw new Error('exchange rate service error ' + r.status);
+  const n = Number((await r.json()).rate);
+  if (!(n > 0 && n < 10)) throw new Error('unexpected exchange rate');
+  c[from] = { rate: n, at: Date.now() };
+  try { localStorage.setItem(FX_KEY, JSON.stringify(c)); } catch (e) { /* ignore */ }
+  return n;
+}
 
 export function parseCsv(text) {
   text = String(text || '').replace(/^﻿/, '');
