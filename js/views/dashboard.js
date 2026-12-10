@@ -51,10 +51,10 @@ export default function dashboard(root) {
     const gain = now.value - now.cost;
     const qty = holdings.reduce((a, h) => a + h.qty, 0);
 
-    let rawV = 0, gradedV = 0, rawN = 0, gradedN = 0;
+    let rawV = 0, gradedV = 0, rawN = 0, gradedN = 0, sealV = 0, sealN = 0;
     holdings.forEach((h) => {
       const v = h.qty * priceSeries(h)[0];
-      if (h.kind === 'graded') { gradedV += v; gradedN += h.qty; } else { rawV += v; rawN += h.qty; }
+      if (h.kind === 'sealed') { sealV += v; sealN += h.qty; } else if (h.kind === 'graded') { gradedV += v; gradedN += h.qty; } else { rawV += v; rawN += h.qty; }
     });
 
     const g1 = [
@@ -65,7 +65,7 @@ export default function dashboard(root) {
       el('div', { class: 'stat-tiles' },
         stat('Amount paid', gbp(now.cost)),
         stat('Cards held', String(qty), holdings.length + ' different cards'),
-        stat('Graded share', gradedV + rawV ? Math.round((gradedV / (gradedV + rawV)) * 100) + '%' : '0%', gradedN + ' graded, ' + rawN + ' raw'))];
+        stat('Graded share', gradedV + rawV ? Math.round((gradedV / (gradedV + rawV)) * 100) + '%' : '0%', gradedN + ' graded, ' + rawN + ' raw' + (sealN ? ', ' + sealN + ' sealed' : '')))];
 
     // range filter: one row above everything it scopes
     const rangeSeg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Time range' },
@@ -94,16 +94,19 @@ export default function dashboard(root) {
         el('span', null, el('span', { class: 'k', style: 'border-color:var(--context)' }), 'Amount paid')));
 
     // side column
-    const total = rawV + gradedV;
-    const rawShare = total ? (rawV / total) * 100 : 0;
+    const total = rawV + gradedV + sealV;
+    const share = (v) => (total ? (v / total) * 100 : 0);
+    const rawShare = share(rawV), gradedShare = share(gradedV), sealShare = share(sealV);
     const alloc = el('section', { class: 'panel', 'aria-labelledby': 'alloc-h' },
-      el('h2', { id: 'alloc-h', text: 'Raw and graded' }),
-      el('div', { class: 'segbar', role: 'img', 'aria-label': 'Raw ' + Math.round(rawShare) + ' percent, graded ' + Math.round(100 - rawShare) + ' percent' },
+      el('h2', { id: 'alloc-h', text: sealN ? 'Raw, graded and sealed' : 'Raw and graded' }),
+      el('div', { class: 'segbar', role: 'img', 'aria-label': 'Raw ' + Math.round(rawShare) + ' percent, graded ' + Math.round(gradedShare) + ' percent' + (sealN ? ', sealed ' + Math.round(sealShare) + ' percent' : '') },
         rawV > 0 ? el('span', { style: 'flex:' + rawV + ';background:var(--series-1)' }) : null,
-        gradedV > 0 ? el('span', { style: 'flex:' + gradedV + ';background:var(--series-2)' }) : null),
+        gradedV > 0 ? el('span', { style: 'flex:' + gradedV + ';background:var(--series-2)' }) : null,
+        sealV > 0 ? el('span', { style: 'flex:' + sealV + ';background:var(--context)' }) : null),
       el('div', { class: 'alloc' },
         allocRow('var(--series-1)', 'Raw cards', rawN, rawV, rawShare),
-        allocRow('var(--series-2)', 'Graded cards', gradedN, gradedV, 100 - rawShare)));
+        allocRow('var(--series-2)', 'Graded cards', gradedN, gradedV, gradedShare),
+        sealN ? allocRow('var(--context)', 'Sealed products', sealN, sealV, sealShare) : null));
 
     const movers = holdings.map((h) => {
       const sr = priceSeries(h);

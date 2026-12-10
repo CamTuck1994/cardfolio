@@ -1,5 +1,5 @@
 import { importDialog } from '../importer.js';
-import { el, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANIES, openDialog } from '../ui.js';
+import { el, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANIES, openDialog, GAMES, gameId, gameLabel } from '../ui.js';
 import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSample, updateHolding } from '../store.js';
 import { priceSeries, DAYS, usesLive, conditionFactor } from '../prices.js';
 import { refreshPrices } from '../livePrices.js';
@@ -12,6 +12,7 @@ import { searchCards, getCard } from '../cards.js';
 export default function portfolio(root) {
   let kind = 'all';
   let sort = 'value';
+  let game = 'all';
   const wrap = el('div');
   root.append(wrap);
 
@@ -44,17 +45,22 @@ export default function portfolio(root) {
         el('button', { type: 'button', text: 'Remove sample cards', onclick: () => { removeSample(); render(); } })));
     }
 
+    const gamesPresent = [...new Map(all.map((h) => [gameId(h), gameLabel(h)])).entries()];
+    if (game !== 'all' && !gamesPresent.some(([id]) => id === game)) game = 'all';
     wrap.append(el('div', { class: 'toolbar' },
       el('div', { class: 'seg', role: 'group', 'aria-label': 'Card type' },
-        [['all', 'All'], ['raw', 'Raw'], ['graded', 'Graded']].map(([id, label]) =>
+        [['all', 'All'], ['raw', 'Raw'], ['graded', 'Graded'], ['sealed', 'Sealed']].filter(([id]) => id !== 'sealed' || all.some((h) => h.kind === 'sealed') || kind === 'sealed').map(([id, label]) =>
           el('button', { type: 'button', 'aria-pressed': String(kind === id), text: label, onclick: () => { kind = id; render(); } }))),
       el('span', { class: 'grow' }),
+      gamesPresent.length > 1 ? el('label', { class: 'sr', for: 'game', text: 'Show game' }) : null,
+      gamesPresent.length > 1 ? el('select', { id: 'game', onchange: (e) => { game = e.target.value; render(); } },
+        [el('option', { value: 'all', selected: game === 'all', text: 'All games' })].concat(gamesPresent.map(([id, label]) => el('option', { value: id, selected: game === id, text: label })))) : null,
       el('label', { class: 'sr', for: 'sort', text: 'Sort cards by' }),
       el('select', { id: 'sort', onchange: (e) => { sort = e.target.value; render(); } },
         [['value', 'Highest value'], ['gain', 'Biggest gain'], ['name', 'Name']].map(([v, t]) =>
           el('option', { value: v, selected: sort === v, text: t })))));
 
-    const list = all.filter((h) => kind === 'all' || h.kind === kind);
+    const list = all.filter((h) => (kind === 'all' || h.kind === kind) && (game === 'all' || gameId(h) === game));
     if (!list.length) {
       wrap.append(el('div', { class: 'empty' },
         el('strong', { text: all.length ? 'Nothing in this view' : 'No cards yet' }),
@@ -66,10 +72,14 @@ export default function portfolio(root) {
     // All: two sections. Raw only: one section per condition. Graded only: one section per grader.
     const raw = list.filter((h) => h.kind === 'raw');
     const graded = list.filter((h) => h.kind === 'graded');
+    const sealed = list.filter((h) => h.kind === 'sealed');
     const groups = [];
     if (kind === 'all') {
       if (raw.length) groups.push({ title: 'Raw cards', items: raw.slice().sort(sorter) });
       if (graded.length) groups.push({ title: 'Graded cards', items: graded.slice().sort(sorter) });
+      if (sealed.length) groups.push({ title: 'Sealed products', items: sealed.slice().sort(sorter) });
+    } else if (kind === 'sealed') {
+      groups.push({ title: 'Sealed products', items: sealed.slice().sort(sorter) });
     } else if (kind === 'raw') {
       CONDITION_ORDER.forEach((c) => {
         const g = raw.filter((h) => h.condition === c).sort(sorter);
@@ -104,7 +114,7 @@ export default function portfolio(root) {
     const g = gain(h);
     return el('button', { type: 'button', class: 'ctile', 'aria-label': h.name + ', ' + variantLabel(h) + ', ' + gbp(value(h)) + '. Open details.', onclick: () => detail(h.id) },
       el('div', { class: 'art' }, artContent(h)),
-      el('div', { class: 'tmeta' }, el('span', { class: 'tname', text: h.name }), el('span', { class: 'tset', text: h.set }), el('span', { class: 'tset', text: '#' + h.number })),
+      el('div', { class: 'tmeta' }, el('span', { class: 'tname', text: h.name }), el('span', { class: 'tset', text: h.set }), el('span', { class: 'tset', text: (gameId(h) === 'pokemon' ? '' : gameLabel(h) + ' · ') + '#' + h.number })),
       el('div', { class: 'tprice' }, el('span', { class: 'v', text: gbp(value(h)) }), h.qty > 1 ? el('span', { class: 'muted small', text: gbp(unit(h)) + ' each' }) : null),
       el('div', { class: 'tfoot' }, el('span', { class: 'pill ' + h.kind, text: variantLabel(h) }), deltaEl(g, cost(h) ? g / cost(h) : null)));
   }
@@ -185,7 +195,8 @@ export default function portfolio(root) {
     f.name = el('input', { id: 'f-name', type: 'text', autocomplete: 'off' });
     f.set = el('input', { id: 'f-set', type: 'text', autocomplete: 'off' });
     f.number = el('input', { id: 'f-number', type: 'text', autocomplete: 'off', placeholder: 'e.g. 199/165' });
-    f.kind = el('select', { id: 'f-kind' }, el('option', { value: 'raw', text: 'Raw card' }), el('option', { value: 'graded', text: 'Graded card' }));
+    f.kind = el('select', { id: 'f-kind' }, el('option', { value: 'raw', text: 'Raw card' }), el('option', { value: 'graded', text: 'Graded card' }), el('option', { value: 'sealed', text: 'Sealed product' }));
+    f.game = el('select', { id: 'f-game' }, Object.entries(GAMES).map(([id, label]) => el('option', { value: id, text: label })));
     f.condition = el('select', { id: 'f-cond' }, CONDITION_ORDER.map((c) => el('option', { value: c, text: c + ', ' + conditionName(c).toLowerCase() })));
     f.company = el('select', { id: 'f-co' }, COMPANIES.map((c) => el('option', { value: c, text: c })));
     f.grade = el('input', { id: 'f-grade', type: 'text', value: '10', autocomplete: 'off' });
@@ -199,8 +210,10 @@ export default function portfolio(root) {
     const err = el('p', { class: 'err', role: 'alert' });
     f.kind.addEventListener('change', () => {
       const g = f.kind.value === 'graded';
-      rawBox.hidden = g; gradedBox.hidden = !g;
+      rawBox.hidden = g || f.kind.value === 'sealed'; gradedBox.hidden = !g;
     });
+    const searchBox = el('div', { class: 'wide' });
+    f.game.addEventListener('change', () => { searchBox.hidden = f.game.value !== 'pokemon'; });
     // Card database search: picking a result fills the name, set, number and image.
     let picked = null, timer = null, ctl = null;
     const q = el('input', { id: 'f-search', type: 'text', autocomplete: 'off', placeholder: 'Type a card name, for example Charizard' });
@@ -243,10 +256,10 @@ export default function portfolio(root) {
     f.name.addEventListener('input', () => { if (picked && f.name.value.trim() !== picked.name) { picked = null; showChosen(); } });
     q.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(doSearch, 350); });
     const form = el('form', { class: 'stack', novalidate: true },
-      el('div', { class: 'wide' }, el('label', { class: 'field', for: 'f-search', text: 'Find your card' }), q, status, results, chosen),
+      searchBox,
       el('div', { class: 'form' },
         field('Card name', f.name, true), field('Set', f.set), field('Card number', f.number),
-        field('Type', f.kind), rawBox, gradedBox,
+        field('Game', f.game), field('Type', f.kind), rawBox, gradedBox,
         field('Quantity', f.qty), field('Paid for each (£)', f.paid),
         field('Market price now, each (£)', f.market), field('Date bought (optional)', f.date)),
       el('p', { class: 'muted small', text: 'For a raw card chosen from search, leave the market price blank to use the live price. Graded cards use the price you enter.' }),
@@ -254,6 +267,7 @@ export default function portfolio(root) {
       el('div', { class: 'dlg-actions' },
         el('button', { type: 'button', text: 'Cancel', onclick: () => d.close() }),
         el('button', { type: 'submit', class: 'primary', text: 'Add card' })));
+    searchBox.append(el('label', { class: 'field', for: 'f-search', text: 'Find your Pokémon card' }), q, status, results, chosen);
     const d = openDialog('Add a card', form);
     form.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -264,7 +278,7 @@ export default function portfolio(root) {
       if (!(qty >= 1)) { err.textContent = 'Quantity must be 1 or more.'; f.qty.focus(); return; }
       if (f.paid.value === '' || !(paid >= 0)) { err.textContent = 'Enter what you paid for each card, or 0.'; f.paid.focus(); return; }
       const graded = f.kind.value === 'graded';
-      const liveOk = !!(picked && picked.id && !graded);
+      const liveOk = !!(picked && picked.id && f.kind.value === 'raw');
       if ((f.market.value === '' && !liveOk) || (f.market.value !== '' && !(market >= 0))) { err.textContent = liveOk ? 'The market price must be 0 or more, or leave it blank.' : 'Enter the current market price for each card.'; f.market.focus(); return; }
       if (graded && !f.grade.value.trim()) { err.textContent = 'Enter the grade, for example 10 or 9.5.'; f.grade.focus(); return; }
       let paidDaysAgo = 0;
@@ -274,7 +288,7 @@ export default function portfolio(root) {
       }
       addHolding({
         name, set: f.set.value.trim() || 'Unknown set', number: f.number.value.trim() || '-', kind: f.kind.value,
-        condition: graded ? undefined : f.condition.value, company: graded ? f.company.value : undefined, grade: graded ? f.grade.value.trim() : undefined,
+        game: f.game.value, condition: f.kind.value === 'raw' ? f.condition.value : undefined, company: graded ? f.company.value : undefined, grade: graded ? f.grade.value.trim() : undefined,
         qty, paid, market, paidDaysAgo,
         img: picked && picked.img ? picked.img : undefined, dbId: picked ? picked.id : undefined
       });

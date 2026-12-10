@@ -47,8 +47,12 @@ export const CONDITION_ORDER = ['NM', 'LP', 'MP', 'HP', 'DMG'];
 export const COMPANIES = ['PSA', 'ACE', 'BGS', 'CGC', 'TAG', 'SGC'];
 
 export function variantLabel(h) {
+  if (h.kind === 'sealed') return 'Sealed';
   return h.kind === 'graded' ? h.company + ' ' + h.grade : 'Raw ' + h.condition;
 }
+export const GAMES = { pokemon: 'Pokémon', mtg: 'Magic: The Gathering', yugioh: 'Yu-Gi-Oh!', onepiece: 'One Piece', lorcana: 'Disney Lorcana', fab: 'Flesh and Blood', dbs: 'Dragon Ball', cyberpunk: 'Cyberpunk', other: 'Other' };
+export const gameId = (h) => h.game || 'pokemon';
+export const gameLabel = (h) => (gameId(h) === 'other' && h.gameName ? h.gameName : GAMES[gameId(h)] || 'Other');
 
 export function shortDate(d) {
   return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });

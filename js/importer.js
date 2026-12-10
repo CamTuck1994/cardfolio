@@ -1,6 +1,6 @@
 // Import cards from a CSV file (built around Collectr's export, tolerant of other trackers).
 // parseCsv and mapRows are pure so they can be tested without the page.
-import { el, gbp, openDialog, uid, conditionName } from './ui.js';
+import { el, gbp, openDialog, conditionName } from './ui.js';
 import { addHolding, removeSample, hasSample } from './store.js';
 
 // Own copy of the exchange-rate lookup, so this file does not depend on a newer livePrices.js
@@ -38,6 +38,13 @@ export function parseCsv(text) {
 }
 
 const norm = (s) => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, '');
+const SEALED = /\b(box|booster|bundle|elite trainer|etb|tin|display|case|blister|sealed)\b/i;
+const GAME_WORDS = [['pokemon', /pok[eé]mon/i], ['mtg', /magic|mtg/i], ['yugioh', /yu-?gi-?oh/i], ['onepiece', /one piece/i], ['lorcana', /lorcana/i], ['fab', /flesh and blood/i], ['dbs', /dragon ball/i], ['cyberpunk', /cyberpunk/i]];
+function gameFromCategory(cat) {
+  if (!cat) return { game: 'pokemon' };
+  for (const [id, re] of GAME_WORDS) if (re.test(cat)) return { game: id };
+  return { game: 'other', gameName: cat };
+}
 const GRADERS = ['PSA', 'ACE', 'BGS', 'CGC', 'TAG', 'SGC'];
 
 function conditionCode(v) {
@@ -81,13 +88,15 @@ export function mapRows(rows, rate) {
     const skip = (reason) => out.skipped.push({ line, name: name || '(no name)', reason });
     if (!name) return skip('no card name');
     const cat = get(r, col.cat);
-    if (cat && !/pok[eé]mon/i.test(cat)) return skip('not a Pokémon card (' + cat + ')');
     let qty = 1;
     if (col.qty >= 0) { qty = Number(get(r, col.qty)); if (get(r, col.qty) === '' ) qty = 1; if (!Number.isFinite(qty) || qty < 1) return skip('quantity is ' + (get(r, col.qty) || 'missing') + (qty === 0 ? ' (sold?)' : '')); qty = Math.floor(qty); }
-    let kind = 'raw', company, grade, warn;
+    const gm = gameFromCategory(cat);
+    const sealed = SEALED.test(name);
+    let kind = sealed ? 'sealed' : 'raw', company, grade, warn;
     const g = get(r, col.grade), co = get(r, col.company).toUpperCase();
     const m = g.match(/^(psa|ace|bgs|beckett|cgc|tag|sgc)\s*[-:]?\s*(\d+(?:\.\d+)?)/i);
-    if (m) { kind = 'graded'; company = m[1].toUpperCase() === 'BECKETT' ? 'BGS' : m[1].toUpperCase(); grade = m[2]; }
+    if (sealed) { /* sealed products have no grade or condition */ }
+    else if (m) { kind = 'graded'; company = m[1].toUpperCase() === 'BECKETT' ? 'BGS' : m[1].toUpperCase(); grade = m[2]; }
     else if (GRADERS.includes(co) && /^\d+(\.\d+)?$/.test(g)) { kind = 'graded'; company = co; grade = g; }
     else if (g && !/^(ungraded|raw|none|n\/a|-)$/i.test(g)) warn = 'grade "' + g + '" not recognised, added as a raw card';
     const cc = kind === 'raw' ? conditionCode(get(r, col.cond)) : { code: undefined };
@@ -99,6 +108,7 @@ export function mapRows(rows, rate) {
       name, set: get(r, col.set) || 'Unknown set', number: get(r, col.num) || '-', kind, condition: cc.code, company, grade, qty,
       paid: Math.round((paidN > 0 ? paidN : 0) * rate * 100) / 100, market: Math.round((mktN > 0 ? mktN : 0) * rate * 100) / 100, paidDaysAgo: 0
     };
+    card.game = gm.game; if (gm.gameName) card.gameName = gm.gameName;
     const v = get(r, col.variant); if (v && !/^normal$/i.test(v)) card.variant = v;
     out.cards.push(card);
     if (warn) out.notes.push('Line ' + line + ' (' + name + '): ' + warn + '.');
@@ -148,7 +158,7 @@ export function importDialog(onDone) {
     if (!res.cards.length) msg.style.color = 'var(--fail)';
     if (res.cards.length) {
       const rows = res.cards.slice(0, 6).map((c) => el('tr', null,
-        el('td', { text: c.name }), el('td', { text: c.set }), el('td', { text: c.kind === 'graded' ? c.company + ' ' + c.grade : conditionName(c.condition) }),
+        el('td', { text: c.name }), el('td', { text: c.set }), el('td', { text: c.kind === 'sealed' ? 'Sealed' : c.kind === 'graded' ? c.company + ' ' + c.grade : conditionName(c.condition) }),
         el('td', { text: String(c.qty) }), el('td', { text: gbp(c.paid) })));
       preview.append(el('div', { class: 'table-wrap' }, el('table', null,
         el('thead', null, el('tr', null, ['Card', 'Set', 'Type', 'Qty', 'Paid each'].map((h) => el('th', { scope: 'col', text: h })))),

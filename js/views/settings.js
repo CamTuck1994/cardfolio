@@ -2,7 +2,7 @@ import { el, gbp } from '../ui.js';
 import { getHoldings, hasSample, removeSample, restoreSample, clearAll } from '../store.js';
 import { source, priceSeries, getConditionFactors, setConditionFactors, CONDITION_DEFAULTS } from '../prices.js';
 import { refreshPrices, getStatus } from '../livePrices.js';
-import { conditionName, CONDITION_ORDER } from '../ui.js';
+import { conditionName, CONDITION_ORDER, gameLabel } from '../ui.js';
 import { getTheme, setTheme } from '../theme.js';
 
 export default function settings(root) {
@@ -73,10 +73,10 @@ export default function settings(root) {
 
   function downloadCsv() {
     const cell = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
-    const lines = [['Name', 'Set', 'Number', 'Type', 'Condition or grade', 'Quantity', 'Paid each', 'Market each', 'Value'].map(cell).join(',')];
+    const lines = [['Name', 'Set', 'Number', 'Type', 'Condition or grade', 'Quantity', 'Paid each', 'Market each', 'Value', 'Game'].map(cell).join(',')];
     getHoldings().forEach((h) => {
       const p = priceSeries(h)[0];
-      lines.push([h.name, h.set, h.number, h.kind, h.kind === 'graded' ? h.company + ' ' + h.grade : h.condition, h.qty, h.paid.toFixed(2), p.toFixed(2), (p * h.qty).toFixed(2)].map(cell).join(','));
+      lines.push([h.name, h.set, h.number, h.kind, h.kind === 'graded' ? h.company + ' ' + h.grade : (h.condition || ''), h.qty, h.paid.toFixed(2), p.toFixed(2), (p * h.qty).toFixed(2), gameLabel(h)].map(cell).join(','));
     });
     const url = URL.createObjectURL(new Blob([lines.join('\n')], { type: 'text/csv' }));
     const a = el('a', { href: url, download: 'cardfolio-portfolio.csv' });

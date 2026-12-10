@@ -26,7 +26,7 @@ export async function fillImages(onChange) {
   if (running) return;
   running = true;
   try {
-    for (const h of getHoldings().filter((x) => !x.img && !x.imgTried).slice()) {
+    for (const h of getHoldings().filter((x) => !x.img && !x.imgTried && (x.game || 'pokemon') === 'pokemon' && x.kind !== 'sealed').slice()) {
       try {
         const m = await resolve(h);
         updateHolding(h.id, m ? { img: m.img, dbId: m.id, imgTried: true } : { imgTried: true });
