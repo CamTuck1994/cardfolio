@@ -3,6 +3,7 @@ import { getHoldings, hasSample, removeSample } from '../store.js';
 import { portfolioSeries, priceSeries, source, DAYS } from '../prices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
+import { fillImages } from '../autoimage.js';
 
 const RANGES = [
   { id: '1M', days: 30, name: 'month' },
@@ -150,5 +151,6 @@ export default function dashboard(root) {
   }
 
   render();
+  fillImages(() => { if (wrap.isConnected) render(); });
   return () => { if (chart) chart.destroy(); };
 }

@@ -3,6 +3,7 @@ import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSa
 import { priceSeries, DAYS } from '../prices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
+import { fillImages } from '../autoimage.js';
 import { photoUrl, setPhoto, removePhoto } from '../photos.js';
 import { searchCards, getCard } from '../cards.js';
 
@@ -261,4 +262,5 @@ export default function portfolio(root) {
   }
 
   render();
+  fillImages(() => { if (wrap.isConnected) render(); });
 }

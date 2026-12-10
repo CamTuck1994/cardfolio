@@ -2,8 +2,10 @@ const { test: base, expect } = require('@playwright/test');
 
 // Every test fails if the page logs a console error or throws.
 // Google Fonts is ignored: it is blocked in some test environments and is not app logic.
+// Tests never touch the real card database: by default it answers "no results".
 const test = base.extend({
   page: async ({ page }, use) => {
+    await page.route('**/api.tcgdex.net/**', (r) => r.fulfill({ json: [] }));
     const problems = [];
     page.on('console', (m) => {
       if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|ERR_NAME|Failed to load resource/.test(m.text())) problems.push(m.text());

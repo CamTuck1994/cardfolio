@@ -32,6 +32,12 @@ export function addHolding(h) {
   save();
   return item;
 }
+export function updateHolding(id, patch) {
+  const h = state.holdings.find((x) => x.id === id);
+  if (!h) return;
+  Object.assign(h, patch);
+  save();
+}
 export function removeHolding(id) {
   state.holdings = state.holdings.filter((h) => h.id !== id);
   save();
