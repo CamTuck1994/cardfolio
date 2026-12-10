@@ -1,0 +1,35 @@
+name: Update card catalogue
+on:
+  schedule:
+    - cron: '17 5 * * 1'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated slugs to build (blank = all)'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: catalog
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-catalog.js
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+      - name: Commit changes
+        if: always()
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/catalog
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Update card catalogue [skip ci]"
+          git pull --rebase origin main
+          git push origin main
