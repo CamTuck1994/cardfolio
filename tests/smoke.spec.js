@@ -6,6 +6,7 @@ const routes = [
   ['scan', /Scan/],
   ['grade', 'Grade estimate'],
   ['settings', 'Settings'],
+  ['welcome', 'Know what your collection is worth.'],
 ];
 
 for (const [route, heading] of routes) {

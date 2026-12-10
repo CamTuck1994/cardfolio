@@ -10,6 +10,7 @@ test('shows market value, sample banner and the chart', async ({ page }) => {
 test('hovering the chart shows both series, market value first', async ({ page, isMobile }) => {
   test.skip(isMobile, 'hover is a mouse interaction');
   await page.goto('/#/dashboard');
+  await page.locator('.viz svg').first().scrollIntoViewIfNeeded();
   const box = await page.locator('.viz svg').first().boundingBox();
   await page.mouse.move(box.x + box.width * 0.7, box.y + box.height / 2);
   const tip = page.locator('.tip').first();

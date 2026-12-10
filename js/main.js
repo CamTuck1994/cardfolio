@@ -5,6 +5,7 @@ import portfolio from './views/portfolio.js';
 import scan from './views/scan.js';
 import grade from './views/grade.js';
 import settings from './views/settings.js';
+import welcome from './views/welcome.js';
 
 import { photosReady } from './photos.js';
 
@@ -15,7 +16,8 @@ const routes = {
   portfolio: { view: portfolio, title: 'Portfolio' },
   scan: { view: scan, title: 'Scan a card' },
   grade: { view: grade, title: 'Grade estimate' },
-  settings: { view: settings, title: 'Settings' }
+  settings: { view: settings, title: 'Settings' },
+  welcome: { view: welcome, title: 'Welcome' }
 };
 
 const outlet = document.getElementById('view');

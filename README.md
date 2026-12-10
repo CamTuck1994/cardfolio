@@ -8,7 +8,8 @@ A trading card app for Pokémon collectors: track what your collection is worth,
 > Cardfolio is a working name and needs checking before any public launch. Prices are currently **sample data**, not real market prices.
 
 ## What works now
-- **Dashboard** – market value, amount paid, raw vs graded split, a value chart (1M / 3M / 6M / 1Y, with a table view) and the biggest moves.
+- **Dashboard** – market value, amount paid, raw vs graded split, a value chart (1M / 3M / 6M / 1Y, with a table view) and the biggest moves. Shown as stacked sheets that slide over each other as you scroll.
+- **Welcome tour** (`#/welcome`, linked from the sidebar) – a layered, scrolling introduction to the app.
 - **Portfolio** – raw cards grouped by condition, graded cards grouped by grader and grade.
   - Search the free [TCGdex](https://tcgdex.dev) card database to add a card with its real image, set and number, or add one by hand.
   - Cards you already hold get their real image looked up automatically. A match is only accepted when the set or card count agrees; otherwise placeholder art stays.
@@ -24,7 +25,7 @@ A trading card app for Pokémon collectors: track what your collection is worth,
 - Card image licensing: TCGdex's docs don't state image terms, so check before launch.
 
 ## Design
-The "Vault" look: dark by default with a light option, brass accent, Inter throughout. Green and red are reserved for gains and losses.
+The "Vault" look: dark by default with a light option, brass accent, Inter throughout. Green and red are reserved for gains and losses. The layered-sheet scrolling (`js/layers.js`) uses CSS `position: sticky` plus a small script for the depth effect, and switches off for people who ask their device to reduce motion.
 
 ## How it is built
 Static HTML, CSS and ES modules with no build step, hosted on GitHub Pages. Your cards and scans are stored in your browser (localStorage and IndexedDB) and are never uploaded.
@@ -34,12 +35,13 @@ Grading criteria come from third-party sources that disagree. Check the links on
 Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-86 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+98 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
 - every page loads with no console errors and nothing scrolls sideways
 - charts, tooltips, time ranges and the table view
 - adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
 - card search, automatic images, wrong-set matches being rejected, and the card database being unreachable
 - adding, replacing and removing your own scans
+- the stacked-sheet scrolling, including reduced motion and short screens
 - centring guides by mouse and keyboard
 - settings: theme, CSV, delete
 

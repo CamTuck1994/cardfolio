@@ -4,6 +4,7 @@ import { portfolioSeries, priceSeries, source, DAYS } from '../prices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
 import { fillImages } from '../autoimage.js';
+import { layerize } from '../layers.js';
 
 const RANGES = [
   { id: '1M', days: 30, name: 'month' },
@@ -16,11 +17,13 @@ export default function dashboard(root) {
   let range = '1Y';
   let asTable = false;
   let chart = null;
+  let lay = null;
   const wrap = el('div');
   root.append(wrap);
 
   function render() {
     if (chart) { chart.destroy(); chart = null; }
+    if (lay) { lay.destroy(); lay = null; }
     wrap.textContent = '';
     const holdings = getHoldings();
 
@@ -53,7 +56,7 @@ export default function dashboard(root) {
       if (h.kind === 'graded') { gradedV += v; gradedN += h.qty; } else { rawV += v; rawN += h.qty; }
     });
 
-    wrap.append(
+    const g1 = [
       el('section', { class: 'hero', 'aria-label': 'Portfolio value' },
         el('span', { class: 'lbl', text: 'Market value' }),
         el('p', { class: 'hero-figure', text: gbp(now.value) }),
@@ -61,7 +64,7 @@ export default function dashboard(root) {
       el('div', { class: 'stat-tiles' },
         stat('Amount paid', gbp(now.cost)),
         stat('Cards held', String(qty), holdings.length + ' different cards'),
-        stat('Graded share', gradedV + rawV ? Math.round((gradedV / (gradedV + rawV)) * 100) + '%' : '0%', gradedN + ' graded, ' + rawN + ' raw')));
+        stat('Graded share', gradedV + rawV ? Math.round((gradedV / (gradedV + rawV)) * 100) + '%' : '0%', gradedN + ' graded, ' + rawN + ' raw'))];
 
     // range filter: one row above everything it scopes
     const rangeSeg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Time range' },
@@ -69,7 +72,7 @@ export default function dashboard(root) {
         type: 'button', 'aria-pressed': String(r.id === range), text: r.id,
         onclick: () => { range = r.id; render(); }
       })));
-    wrap.append(el('div', { class: 'rangebar' }, el('span', { class: 'lbl', text: 'Show the last' }), rangeSeg));
+    const rangebar = el('div', { class: 'rangebar' }, el('span', { class: 'lbl', text: 'Show the last' }), rangeSeg);
 
     const def = RANGES.find((r) => r.id === range);
     const rows = full.slice(full.length - 1 - def.days);
@@ -115,7 +118,12 @@ export default function dashboard(root) {
         el('span', { style: 'min-width:0' }, el('span', { class: 'nm', text: m.h.name }), el('span', { class: 'vr', text: variantLabel(m.h) })),
         deltaEl(m.change, m.frac, true)))));
 
-    wrap.append(el('div', { class: 'dash-grid' }, chartCard, el('div', { class: 'stack' }, alloc, moversCard)));
+    lay = layerize([
+      { label: 'Portfolio value', nodes: g1 },
+      { label: 'Value over time', nodes: [rangebar, chartCard] },
+      { label: 'Breakdown', nodes: [el('div', { class: 'dash-grid2' }, alloc, moversCard)] }
+    ]);
+    wrap.append(lay.el);
 
     if (!asTable) {
       chart = mountChart(chartHost, {
@@ -152,5 +160,5 @@ export default function dashboard(root) {
 
   render();
   fillImages(() => { if (wrap.isConnected) render(); });
-  return () => { if (chart) chart.destroy(); };
+  return () => { if (chart) chart.destroy(); if (lay) lay.destroy(); };
 }
