@@ -1,11 +1,11 @@
 /* Cardfolio: "Vault" direction.
-   Deep ink pages, brass accent, Inter throughout for legibility, cards lit like they sit in a display case.
-   Dark is the default; light keeps the same structure with a deeper brass. */
+   Deep ink pages, neon blue accent, Inter throughout for legibility, cards lit like they sit in a display case.
+   Dark is the default; light keeps the same structure with a deeper blue. */
 :root{
   --page:#0E1016;--surface:#171A23;--surface-2:#1D2130;--sunk:#12141C;--well:#0A0B10;
   --ink:#F1EEE6;--muted:#A6AABE;--line:#2A2E3E;--line-strong:#3D4259;
-  --accent:#E2B659;--accent-ink:#0E1016;--accent-wash:#2A2517;
-  --series-1:#E2B659;--series-2:#7DA7F0;--context:#6E7390;
+  --accent:#27D7FF;--accent-ink:#06121A;--accent-wash:#0C2A38;
+  --series-1:#27D7FF;--series-2:#FF4FA3;--context:#6E7390;
   --pass:#5FD39A;--pass-bg:#173528;
   --fail:#FF8F86;--fail-bg:#3F1A1A;
   --warn:#F3D98A;--warn-bg:#3A2F0D;
@@ -18,8 +18,8 @@
 :root[data-theme="light"]{
   --page:#F1F2F6;--surface:#FFFFFF;--surface-2:#F7F7FA;--sunk:#E9EBF2;--well:#D5D8E4;
   --ink:#14162B;--muted:#555A78;--line:#D9DCEA;--line-strong:#B6BBD2;
-  --accent:#8A6410;--accent-ink:#FFFFFF;--accent-wash:#F3E9CF;
-  --series-1:#B7862A;--series-2:#3E6FD0;--context:#8C91B0;
+  --accent:#006F94;--accent-ink:#FFFFFF;--accent-wash:#D6EEF7;
+  --series-1:#0A86B0;--series-2:#D1347F;--context:#8C91B0;
   --pass:#0F6B3E;--pass-bg:#D6F0E2;
   --fail:#A8231B;--fail-bg:#FADCD9;
   --warn:#5C4300;--warn-bg:#FFEFC2;
@@ -31,8 +31,8 @@
   :root:not([data-theme]){
     --page:#F1F2F6;--surface:#FFFFFF;--surface-2:#F7F7FA;--sunk:#E9EBF2;--well:#D5D8E4;
     --ink:#14162B;--muted:#555A78;--line:#D9DCEA;--line-strong:#B6BBD2;
-    --accent:#8A6410;--accent-ink:#FFFFFF;--accent-wash:#F3E9CF;
-    --series-1:#B7862A;--series-2:#3E6FD0;--context:#8C91B0;
+    --accent:#006F94;--accent-ink:#FFFFFF;--accent-wash:#D6EEF7;
+    --series-1:#0A86B0;--series-2:#D1347F;--context:#8C91B0;
     --pass:#0F6B3E;--pass-bg:#D6F0E2;--fail:#A8231B;--fail-bg:#FADCD9;--warn:#5C4300;--warn-bg:#FFEFC2;
     --hero-a:#FBF5E6;--hero-b:#FFFFFF;--shadow:0 10px 30px rgba(30,34,70,.14);color-scheme:light;
   }
@@ -57,7 +57,7 @@ a{color:var(--accent)}
 .app{display:grid;grid-template-columns:236px minmax(0,1fr);min-height:100vh}
 .nav{position:sticky;top:0;align-self:start;height:100vh;padding:22px 14px;display:flex;flex-direction:column;gap:4px;background:var(--surface);border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;font:700 1.3rem/1 var(--display);letter-spacing:-.02em;padding:0 10px 22px;color:var(--ink);text-decoration:none}
-.mark{width:24px;height:30px;border-radius:5px;background:linear-gradient(150deg,#F6DB95,#E2B659 55%,#9B7424);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 2px 8px rgba(226,182,89,.35)}
+.mark{width:24px;height:30px;border-radius:5px;background:linear-gradient(150deg,#A6F0FF,#27D7FF 55%,#0A6F95);box-shadow:inset 0 0 0 2px rgba(0,0,0,.18),0 2px 8px rgba(39,215,255,.45)}
 .nav a.link{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:var(--muted);text-decoration:none;font-weight:500}
 .nav a.link svg{width:20px;height:20px;flex:none}
 .nav a.link:hover{background:var(--sunk);color:var(--ink)}
@@ -120,7 +120,7 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 .hero-figure{font:700 4.25rem/1 var(--display);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.hero-figure{font-size:2.9rem}}
 .hero{margin:0 0 20px;display:grid;gap:6px;padding:26px 28px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(135deg,var(--hero-a),var(--hero-b));box-shadow:var(--shadow);position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(226,182,89,.20),rgba(226,182,89,0) 70%);pointer-events:none}
+.hero::before{content:"";position:absolute;right:-60px;top:-80px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(39,215,255,.20),rgba(39,215,255,0) 70%);pointer-events:none}
 .hero .lbl{color:var(--muted);font-size:.9375rem}
 .stat-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 22px}
 @media (max-width:560px){.stat{padding:12px 14px}.stat .val{font-size:1.3rem}}

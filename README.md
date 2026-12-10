@@ -25,7 +25,7 @@ A trading card app for Pokémon collectors: track what your collection is worth,
 - Card image licensing: TCGdex's docs don't state image terms, so check before launch.
 
 ## Design
-The "Vault" look: dark by default with a light option, brass accent, Inter throughout. Green and red are reserved for gains and losses. The layered-sheet scrolling (`js/layers.js`) uses CSS `position: sticky` plus a small script for the depth effect, and switches off for people who ask their device to reduce motion.
+The "Vault" look: dark by default with a light option, neon-blue accent, Inter throughout. Green and red are reserved for gains and losses. The layered-sheet scrolling (`js/layers.js`) uses CSS `position: sticky` plus a small script for the depth effect, and switches off for people who ask their device to reduce motion.
 
 ## How it is built
 Static HTML, CSS and ES modules with no build step, hosted on GitHub Pages. Your cards and scans are stored in your browser (localStorage and IndexedDB) and are never uploaded.
