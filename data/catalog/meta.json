@@ -55,6 +55,14 @@
    "items": 11293,
    "withImage": 11293,
    "bytes": 547832
+  },
+  "dbs-ccg": {
+   "category": 27,
+   "name": "Dragon Ball Super CCG",
+   "groups": 108,
+   "items": 12238,
+   "withImage": 12238,
+   "bytes": 750155
   }
  }
 }
