@@ -145,25 +145,25 @@ export default function grade(root) {
       c.fillStyle = '#FFFFFF'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
       c.fillText('Sample card drawn by this page', 406, 952);
     } else {
-      // An original card back: violet body, gold diamond lattice, diamond emblem. Not any real card's back.
-      const bgc = c.createLinearGradient(40, 50, 760, 1050); bgc.addColorStop(0, '#4B34B0'); bgc.addColorStop(1, '#2A1B73');
+      // An original card back: white body, grey diamond lattice, diamond emblem. Not any real card's back.
+      const bgc = c.createLinearGradient(40, 50, 760, 1050); bgc.addColorStop(0, '#F3F4F8'); bgc.addColorStop(1, '#D5D9E6');
       rr(c, 40, 50, 720, 1000, 28); c.fillStyle = bgc; c.fill();
-      c.fillStyle = '#21155E'; c.fillRect(76, 100, 640, 880);
+      c.fillStyle = '#FFFFFF'; c.fillRect(76, 100, 640, 880);
       c.save(); c.beginPath(); c.rect(76, 100, 640, 880); c.clip();
-      c.strokeStyle = 'rgba(226,182,89,.38)'; c.lineWidth = 3;
+      c.strokeStyle = 'rgba(120,130,165,.40)'; c.lineWidth = 3;
       for (let k = -1100; k < 1400; k += 80) {
         c.beginPath(); c.moveTo(76 + k, 100); c.lineTo(76 + k + 880, 980); c.stroke();
         c.beginPath(); c.moveTo(76 + k + 880, 100); c.lineTo(76 + k, 980); c.stroke();
       }
       c.restore();
-      c.strokeStyle = '#E2B659'; c.lineWidth = 4; c.strokeRect(76, 100, 640, 880);
+      c.strokeStyle = '#8A93AE'; c.lineWidth = 4; c.strokeRect(76, 100, 640, 880);
       for (let i = 1; i <= 4; i++) {
         const r = 40 + i * 52;
         c.beginPath(); c.moveTo(396, 540 - r); c.lineTo(396 + r * 0.72, 540); c.lineTo(396, 540 + r); c.lineTo(396 - r * 0.72, 540); c.closePath();
-        c.fillStyle = i % 2 ? '#21155E' : '#3A2A94'; c.fill(); c.strokeStyle = '#E2B659'; c.lineWidth = 3; c.stroke();
+        c.fillStyle = i % 2 ? '#FFFFFF' : '#E3E6F0'; c.fill(); c.strokeStyle = '#8A93AE'; c.lineWidth = 3; c.stroke();
       }
-      c.fillStyle = '#E2B659'; c.beginPath(); c.arc(396, 540, 16, 0, Math.PI * 2); c.fill();
-      c.fillStyle = '#F4E3B5'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
+      c.fillStyle = '#8A93AE'; c.beginPath(); c.arc(396, 540, 16, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#4A5270'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
       c.fillText('Sample back, drawn by this page', 396, 940);
     }
     return cv;
