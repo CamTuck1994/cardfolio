@@ -4,10 +4,22 @@
 export const DAYS = 365;
 
 export const source = {
-  id: 'sample',
-  name: 'Sample prices',
-  note: 'Made-up prices in pounds. Live sold prices are not connected yet.'
+  id: 'mixed',
+  name: 'Prices',
+  note: 'Sample cards use made-up prices. Raw cards you add from search use live Cardmarket or TCGplayer guide prices, converted to pounds. Graded cards use the price you enter.'
 };
+
+// Rough starting adjustments for condition. These are NOT market data: the free price feeds give one
+// guide price per card, so lower conditions are estimated from it. Edit them in Settings.
+export const CONDITION_DEFAULTS = { NM: 1, LP: 0.85, MP: 0.7, HP: 0.5, DMG: 0.35 };
+const CF_KEY = 'cardfolio.condfactors.v1';
+export function getConditionFactors() {
+  try { return Object.assign({}, CONDITION_DEFAULTS, JSON.parse(localStorage.getItem(CF_KEY)) || {}); } catch (e) { return Object.assign({}, CONDITION_DEFAULTS); }
+}
+export function setConditionFactors(f) { try { localStorage.setItem(CF_KEY, JSON.stringify(f)); } catch (e) { /* ignore */ } cache.clear(); }
+export const conditionFactor = (c) => { const v = getConditionFactors()[c]; return v > 0 ? v : 1; };
+export const usesLive = (h) => !h.sample && !h.manual && h.kind === 'raw' && h.live && !h.live.none && h.live.gbp > 0;
+export const effectiveMarket = (h) => (usesLive(h) ? Math.round(h.live.gbp * conditionFactor(h.condition) * 100) / 100 : h.market);
 
 function hash(s) {
   let h = 2166136261;
@@ -26,11 +38,24 @@ function rng(seed) {
 
 const cache = new Map();
 export function priceSeries(h) {
-  const key = h.id + '|' + h.market + '|' + (h.sample ? 1 : 0);
+  const live = usesLive(h);
+  const key = h.id + '|' + effectiveMarket(h) + '|' + (h.sample ? 1 : 0) + '|' + (live ? (h.history || []).length : 0);
   if (cache.has(key)) return cache.get(key);
   const out = new Array(DAYS + 1);
-  if (!h.sample) {
-    // Your own cards have no price history yet, so they hold at the price you entered.
+  if (live) {
+    // History is the daily prices this app has recorded. Before the first record it holds at that first price.
+    const f = conditionFactor(h.condition);
+    const snaps = (h.history || []).slice().sort((a, b) => a.d.localeCompare(b.d));
+    const today = new Date(); today.setHours(12, 0, 0, 0);
+    for (let d = 0; d <= DAYS; d++) {
+      const day = new Date(today.getTime() - d * 86400000).toISOString().slice(0, 10);
+      let pick = snaps.length ? snaps[0] : null;
+      for (const sn of snaps) { if (sn.d <= day) pick = sn; else break; }
+      out[d] = Math.round(((pick ? pick.gbp : h.live.gbp) * f) * 100) / 100;
+    }
+    out[0] = effectiveMarket(h);
+  } else if (!h.sample) {
+    // Cards without a live price hold at the price you entered.
     out.fill(h.market);
   } else {
     const r = rng(hash(h.id));

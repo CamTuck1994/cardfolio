@@ -35,7 +35,7 @@ Grading criteria come from third-party sources that disagree. Check the links on
 Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-98 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+118 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
 - every page loads with no console errors and nothing scrolls sideways
 - charts, tooltips, time ranges and the table view
 - adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
@@ -43,9 +43,10 @@ Not affiliated with any grading company or card publisher.
 - adding, replacing and removing your own scans
 - the stacked-sheet scrolling, including reduced motion and short screens
 - centring guides by mouse and keyboard
-- settings: theme, CSV, delete
+- live guide prices: pounds conversion, condition adjustments, own-price override, graded and sample cards left alone, price services being down
+- settings: theme, CSV, delete, condition adjustments, refresh prices
 
-The card database is mocked in tests, so they never depend on the network. Tests run on every push through GitHub Actions.
+The card database and exchange-rate service are mocked in tests, so they never depend on the network. Tests run on every push through GitHub Actions.
 
 ```
 npm install

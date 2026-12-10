@@ -34,3 +34,12 @@ export async function findByExactName(name, signal) {
   const list = await r.json();
   return Array.isArray(list) ? list.filter((c) => c && c.id).map((c) => ({ id: String(c.id), localId: c.localId != null ? String(c.localId) : '' })) : [];
 }
+
+// Price figures that come with a card in the database: Cardmarket (EUR) and TCGplayer (USD).
+export async function getPricing(id, signal) {
+  const r = await fetch(API + '/cards/' + encodeURIComponent(id), { signal });
+  if (!r.ok) throw new Error('The card database answered with an error (' + r.status + ').');
+  const d = await r.json();
+  const p = d && !Array.isArray(d) && d.pricing ? d.pricing : null;
+  return { cardmarket: p && p.cardmarket ? p.cardmarket : null, tcgplayer: p && p.tcgplayer ? p.tcgplayer : null };
+}

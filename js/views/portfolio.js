@@ -1,6 +1,7 @@
 import { el, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANIES, openDialog } from '../ui.js';
-import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSample } from '../store.js';
-import { priceSeries, DAYS } from '../prices.js';
+import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSample, updateHolding } from '../store.js';
+import { priceSeries, DAYS, usesLive, conditionFactor } from '../prices.js';
+import { refreshPrices } from '../livePrices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
 import { fillImages } from '../autoimage.js';
@@ -141,8 +142,9 @@ export default function portfolio(root) {
           el('div', { class: 'facts' },
             fact('Quantity', String(h.qty)), fact('Paid each', gbp(h.paid)), fact('Market each', gbp(unit(h))),
             fact('Value', gbp(value(h))), el('div', null, el('span', { class: 'l', text: 'Gain or loss' }), deltaEl(g, cost(h) ? g / cost(h) : null))))),
+      liveNote(h, () => { d.close(); render(); detail(h.id); }),
       el('div', null, el('h3', { text: 'Price over the last year' }),
-        h.sample ? null : el('p', { class: 'muted small', text: 'Price history appears once live prices are connected. Until then this card holds at the price you entered.' }),
+        h.sample ? null : el('p', { class: 'muted small', text: usesLive(h) ? 'History is built from the prices this app has recorded since you added the card, so it grows over time.' : 'This card holds at the price you entered.' }),
         host),
       el('div', { class: 'dlg-actions' }, removeBtn));
     const d = openDialog(h.name, body, () => { if (chart) chart.destroy(); });
@@ -155,6 +157,20 @@ export default function portfolio(root) {
     const rows = [];
     for (let i = DAYS; i >= 0; i--) rows.push({ t: new Date(today.getTime() - i * 86400000), price: sr[i] });
     chart = mountChart(host, { rows, height: 200, label: 'Line chart of the price of ' + h.name + ' over the last year', keys: [{ key: 'price', name: 'Price', color: 'var(--series-1)', area: true }] });
+  }
+  function liveNote(h, again) {
+    if (h.sample || h.kind !== 'raw') return h.kind === 'graded' ? el('p', { class: 'muted small', text: 'Graded cards use the price you entered. Live graded prices are not available from the free sources.' }) : null;
+    if (h.manual) return el('p', { class: 'muted small' }, 'Using your own price. ', el('button', { type: 'button', class: 'quiet', text: 'Use the live price', onclick: () => { updateHolding(h.id, { manual: false }); again(); } }));
+    if (usesLive(h)) {
+      const f = conditionFactor(h.condition);
+      const when = new Date(h.live.at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+      return el('p', { class: 'muted small' },
+        'Live price: ' + gbp(h.live.gbp) + ' (' + h.live.src + ' ' + h.live.field + ', ' + h.live.orig.toFixed(2) + ' ' + h.live.cur + ', checked ' + when + ').' +
+        (f !== 1 ? ' Adjusted to ' + Math.round(f * 100) + '% for this condition, which is an estimate. ' : ' '),
+        el('button', { type: 'button', class: 'quiet', text: 'Use my own price', onclick: () => { updateHolding(h.id, { manual: true }); again(); } }));
+    }
+    if (h.dbId) return el('p', { class: 'muted small', text: h.live && h.live.none ? 'No live price is available for this card, so it uses the price you entered.' + (h.market ? '' : ' You left it blank, so it counts as £0. Add the card again with your own price.') : 'Looking up the live price…' });
+    return el('p', { class: 'muted small', text: 'This card is not linked to the card database, so it uses the price you entered. Add it again through search to get live prices.' });
   }
   function fact(l, v) { return el('div', null, el('span', { class: 'l', text: l }), el('span', { class: 'v', text: v })); }
 
@@ -228,7 +244,7 @@ export default function portfolio(root) {
         field('Type', f.kind), rawBox, gradedBox,
         field('Quantity', f.qty), field('Paid for each (£)', f.paid),
         field('Market price now, each (£)', f.market), field('Date bought (optional)', f.date)),
-      el('p', { class: 'muted small', text: 'Enter the market price yourself for now. It will fill in automatically once live prices are connected.' }),
+      el('p', { class: 'muted small', text: 'For a raw card chosen from search, leave the market price blank to use the live price. Graded cards use the price you enter.' }),
       err,
       el('div', { class: 'dlg-actions' },
         el('button', { type: 'button', text: 'Cancel', onclick: () => d.close() }),
@@ -238,12 +254,13 @@ export default function portfolio(root) {
       e.preventDefault();
       const name = f.name.value.trim();
       const qty = Math.floor(Number(f.qty.value));
-      const paid = Number(f.paid.value), market = Number(f.market.value);
+      const paid = Number(f.paid.value), market = f.market.value === '' ? 0 : Number(f.market.value);
       if (!name) { err.textContent = 'Enter the card name.'; f.name.focus(); return; }
       if (!(qty >= 1)) { err.textContent = 'Quantity must be 1 or more.'; f.qty.focus(); return; }
       if (f.paid.value === '' || !(paid >= 0)) { err.textContent = 'Enter what you paid for each card, or 0.'; f.paid.focus(); return; }
-      if (f.market.value === '' || !(market >= 0)) { err.textContent = 'Enter the current market price for each card.'; f.market.focus(); return; }
       const graded = f.kind.value === 'graded';
+      const liveOk = !!(picked && picked.id && !graded);
+      if ((f.market.value === '' && !liveOk) || (f.market.value !== '' && !(market >= 0))) { err.textContent = liveOk ? 'The market price must be 0 or more, or leave it blank.' : 'Enter the current market price for each card.'; f.market.focus(); return; }
       if (graded && !f.grade.value.trim()) { err.textContent = 'Enter the grade, for example 10 or 9.5.'; f.grade.focus(); return; }
       let paidDaysAgo = 0;
       if (f.date.value) {
@@ -257,10 +274,13 @@ export default function portfolio(root) {
         img: picked && picked.img ? picked.img : undefined, dbId: picked ? picked.id : undefined
       });
       d.close(); render();
+      const again = () => { if (wrap.isConnected) render(); };
+      Promise.resolve(fillImages(again)).then(() => refreshPrices(again));
     });
     f.name.focus();
   }
 
   render();
-  fillImages(() => { if (wrap.isConnected) render(); });
+  const again = () => { if (wrap.isConnected) render(); };
+  Promise.resolve(fillImages(again)).then(() => refreshPrices(again));
 }

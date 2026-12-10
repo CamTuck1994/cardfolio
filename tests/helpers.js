@@ -6,6 +6,7 @@ const { test: base, expect } = require('@playwright/test');
 const test = base.extend({
   page: async ({ page }, use) => {
     await page.route('**/api.tcgdex.net/**', (r) => r.fulfill({ json: [] }));
+    await page.route('**/api.frankfurter.dev/**', (r) => r.abort());
     const problems = [];
     page.on('console', (m) => {
       if (m.type() === 'error' && !/fonts\.g|ERR_TUNNEL|ERR_NAME|Failed to load resource/.test(m.text())) problems.push(m.text());

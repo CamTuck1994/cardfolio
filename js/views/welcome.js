@@ -27,7 +27,7 @@ export default function welcome(root) {
         cta(el('a', { class: 'btn primary', href: '#/portfolio', text: 'See the portfolio' }))),
       el('div', { class: 'stat-row' },
         el('div', { class: 'stat' }, el('span', { class: 'lbl', text: 'Cards' }), el('span', { class: 'val', text: String(getHoldings().length) }), el('span', { class: 'lbl', text: 'in this browser' })),
-        el('div', { class: 'stat' }, el('span', { class: 'lbl', text: 'Prices' }), el('span', { class: 'val', text: 'Sample' }), el('span', { class: 'lbl', text: 'live prices are coming' }))))] },
+        el('div', { class: 'stat' }, el('span', { class: 'lbl', text: 'Prices' }), el('span', { class: 'val', text: 'Guide' }), el('span', { class: 'lbl', text: 'Cardmarket and TCGplayer, in pounds' }))))] },
     { label: 'Centring', nodes: [el('div', { class: 'w-split' },
       el('div', { class: 'mini-center', 'aria-hidden': 'true' },
         el('div', { class: 'inner' }),
@@ -42,7 +42,7 @@ export default function welcome(root) {
         cta(el('a', { class: 'btn primary', href: '#/grade', text: 'Open the centring tool' }))))] },
     { label: 'Status', nodes: [el('div', null,
       el('h2', { class: 'w-h2', text: 'An early version, built in the open.' }),
-      el('p', { class: 'w-lead', text: 'Prices are sample numbers for now. Live market prices, photo scanning and accounts are next on the list.' }),
+      el('p', { class: 'w-lead', text: 'Raw cards you add use guide prices from Cardmarket and TCGplayer. They are not eBay sold prices yet. Graded prices, photo scanning and accounts are next on the list.' }),
       cta(el('a', { class: 'btn primary', href: '#/dashboard', text: 'Open the dashboard' })))] }
   ]);
   const page = el('div', { class: 'welcome' }, lay.el);

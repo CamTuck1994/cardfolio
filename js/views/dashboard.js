@@ -1,6 +1,7 @@
 import { el, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js';
 import { getHoldings, hasSample, removeSample } from '../store.js';
-import { portfolioSeries, priceSeries, source, DAYS } from '../prices.js';
+import { portfolioSeries, priceSeries, DAYS } from '../prices.js';
+import { refreshPrices } from '../livePrices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
 import { fillImages } from '../autoimage.js';
@@ -82,7 +83,7 @@ export default function dashboard(root) {
     const chartCard = el('section', { class: 'panel', 'aria-labelledby': 'chart-h' },
       el('div', { class: 'chart-head' },
         el('div', null, el('h2', { id: 'chart-h', text: 'Portfolio value over time' }),
-          el('p', { text: source.name + ' in pounds. Selling fees and postage are not deducted.' })),
+          el('p', { text: 'Prices in pounds. Selling fees and postage are not deducted.' })),
         el('button', {
           type: 'button', class: 'quiet', 'aria-pressed': String(asTable), text: asTable ? 'Show chart' : 'Show as table',
           onclick: () => { asTable = !asTable; render(); }
@@ -159,6 +160,7 @@ export default function dashboard(root) {
   }
 
   render();
-  fillImages(() => { if (wrap.isConnected) render(); });
+  const again = () => { if (wrap.isConnected) render(); };
+  Promise.resolve(fillImages(again)).then(() => refreshPrices(again));
   return () => { if (chart) chart.destroy(); if (lay) lay.destroy(); };
 }
