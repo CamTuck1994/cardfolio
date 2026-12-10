@@ -2,31 +2,43 @@
 // It only accepts a match when the set name or the set's card count agrees, so a wrong card is never shown.
 // Each holding is tried once; the result (or "no match") is remembered.
 import { findByExactName, getCard } from './cards.js';
-import { getHoldings, updateHolding } from './store.js';
+import { getHoldings, getHolding, updateHolding } from './store.js';
 
 let running = false;
 const num = (s) => { const m = String(s || '').match(/\d+/); return m ? parseInt(m[0], 10) : null; };
 
-async function resolve(h) {
-  const [n, d] = String(h.number || '').split('/').map(num);
-  if (n == null) return null;
-  const same = (await findByExactName(h.name)).filter((c) => num(c.localId) === n).slice(0, 8);
+// "Lugia V (Alternate Full Art)", "Charizard (39)" and "Pikachu - 131" are tracker labels, not card names.
+export const cleanName = (n) => String(n || '').replace(/\s*\((?:[^()]*)\)\s*/g, ' ').replace(/\s+-\s+\d+\s*$/, '').replace(/\s+/g, ' ').trim();
+const loose = (s) => String(s || '').toLowerCase().replace(/^sv:?\s*/, '').replace(/[^a-z0-9]+/g, ' ').trim();
+const setAgrees = (mine, theirs) => { const a = loose(mine), b = loose(theirs); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+
+async function pick(h, list, n, d) {
   let best = null, bestScore = 0;
-  for (const c of same) {
+  for (const c of list.filter((c) => num(c.localId) === n).slice(0, 8)) {
     const card = await getCard(c.id);
     if (!card.img) continue;
     const official = num(card.number && card.number.split('/')[1]);
-    const score = (card.set && h.set && h.set.toLowerCase().includes(card.set.toLowerCase()) ? 2 : 0) + (d != null && official === d ? 1 : 0);
+    const score = (setAgrees(h.set, card.set) ? 2 : 0) + (d != null && official === d ? 1 : 0);
     if (score > bestScore) { best = card; bestScore = score; }
   }
   return best;
+}
+async function resolve(h) {
+  const [n, d] = String(h.number || '').split('/').map(num);
+  if (n == null) return null;
+  const name = cleanName(h.name);
+  if (!name) return null;
+  const exact = await pick(h, await findByExactName(name), n, d);
+  if (exact) return exact;
+  return pick(h, await findByExactName(name, undefined, true), n, d);
 }
 
 export async function fillImages(onChange) {
   if (running) return;
   running = true;
   try {
-    for (const h of getHoldings().filter((x) => !x.img && !x.imgTried && (x.game || 'pokemon') === 'pokemon' && x.kind !== 'sealed').slice()) {
+    for (const h of getHoldings().filter((x) => !x.img && !x.imgTried && (x.game || 'pokemon') === 'pokemon' && x.kind !== 'sealed' && x.lang !== 'ja').slice()) {
+      if (!getHolding(h.id)) continue;
       try {
         const m = await resolve(h);
         updateHolding(h.id, m ? { img: m.img, dbId: m.id, imgTried: true } : { imgTried: true });

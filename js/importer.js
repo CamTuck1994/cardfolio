@@ -108,6 +108,7 @@ export function mapRows(rows, rate) {
       name, set: get(r, col.set) || 'Unknown set', number: get(r, col.num) || '-', kind, condition: cc.code, company, grade, qty,
       paid: Math.round((paidN > 0 ? paidN : 0) * rate * 100) / 100, market: Math.round((mktN > 0 ? mktN : 0) * rate * 100) / 100, paidDaysAgo: 0
     };
+    if (/\(JP\)\s*$|japanese|\(JP\)/i.test(name + ' ' + card.set)) card.lang = 'ja';
     card.game = gm.game; if (gm.gameName) card.gameName = gm.gameName;
     const v = get(r, col.variant); if (v && !/^normal$/i.test(v)) card.variant = v;
     out.cards.push(card);

@@ -30,3 +30,32 @@ test('a printing from a different set is rejected, not guessed', async ({ page }
   await page.waitForTimeout(800);
   await expect(page.locator('.ctile img')).toHaveCount(0);
 });
+
+test('tracker labels like "(Alternate Full Art)" are ignored when matching, and the set name matches loosely', async ({ page }) => {
+  await page.route('**/api.tcgdex.net/**', (r) => {
+    const u = decodeURIComponent(r.request().url());
+    if (/\/cards\?.*name=eq:Lugia V/.test(u)) return r.fulfill({ json: [{ id: 'swsh12-186', localId: '186', name: 'Lugia V', image: 'https://assets.tcgdex.net/en/swsh/swsh12/186' }] });
+    if (/\/cards\/swsh12-186/.test(u)) return r.fulfill({ json: { id: 'swsh12-186', localId: '186', name: 'Lugia V', set: { name: 'Silver Tempest', cardCount: { official: 195 } }, image: 'https://assets.tcgdex.net/en/swsh/swsh12/186' } });
+    return r.fulfill({ json: [] });
+  });
+  await page.goto('/#/portfolio');
+  await page.getByRole('button', { name: 'Remove sample cards' }).first().click();
+  await page.getByRole('button', { name: 'Import' }).first().click();
+  await page.setInputFiles('#imp-file', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from('Product Name,Set,Card Number,Quantity,Market Price\nLugia V (Alternate Full Art),Silver Tempest,186/195,1,700') });
+  await page.getByRole('button', { name: /^Import 1 row/ }).click();
+  await expect(page.locator('.ctile', { hasText: 'Lugia V' }).locator('img')).toBeVisible();
+});
+
+test('Japanese cards are not matched against English printings', async ({ page }) => {
+  let hits = 0;
+  await page.route('**/api.tcgdex.net/**', (r) => { hits++; return r.fulfill({ json: [] }); });
+  await page.goto('/#/portfolio');
+  await page.getByRole('button', { name: 'Remove sample cards' }).first().click();
+  await page.waitForTimeout(500); hits = 0;
+  await page.getByRole('button', { name: 'Import' }).first().click();
+  await page.setInputFiles('#imp-file', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from('Product Name,Set,Card Number,Quantity,Market Price\nSquirtle (JP),Pokemon 151,170/165,1,50') });
+  await page.getByRole('button', { name: /^Import 1 row/ }).click();
+  await expect(page.locator('.ctile', { hasText: 'Squirtle' })).toBeVisible();
+  await page.waitForTimeout(600);
+  expect(hits).toBe(0);
+});

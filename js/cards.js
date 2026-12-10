@@ -28,8 +28,8 @@ export async function getCard(id, signal) {
 }
 
 // Exact-name lookup (case-sensitive), used to find the right printing of a card you already hold.
-export async function findByExactName(name, signal) {
-  const r = await fetch(API + '/cards?name=' + encodeURIComponent('eq:' + name) + '&pagination:page=1&pagination:itemsPerPage=100', { signal });
+export async function findByExactName(name, signal, partial) {
+  const r = await fetch(API + '/cards?name=' + encodeURIComponent((partial ? '' : 'eq:') + name) + '&pagination:page=1&pagination:itemsPerPage=100', { signal });
   if (!r.ok) throw new Error('HTTP ' + r.status);
   const list = await r.json();
   return Array.isArray(list) ? list.filter((c) => c && c.id).map((c) => ({ id: String(c.id), localId: c.localId != null ? String(c.localId) : '' })) : [];
