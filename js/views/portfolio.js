@@ -1,3 +1,4 @@
+import { importDialog } from '../importer.js';
 import { el, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANIES, openDialog } from '../ui.js';
 import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSample, updateHolding } from '../store.js';
 import { priceSeries, DAYS, usesLive, conditionFactor } from '../prices.js';
@@ -25,13 +26,17 @@ export default function portfolio(root) {
     return value(b) - value(a);
   }
 
+  const refreshAfter = () => { render(); const again = () => { if (wrap.isConnected) render(); }; Promise.resolve(fillImages(again)).then(() => refreshPrices(again)); };
+
   function render() {
     wrap.textContent = '';
     const all = getHoldings();
     wrap.append(el('div', { class: 'page-head' },
       el('div', null, el('h1', { text: 'Portfolio' }),
         el('p', { class: 'sub', text: 'Raw cards are grouped by condition and graded cards by grader and grade, so each price sits next to its own kind.' })),
-      el('button', { type: 'button', class: 'primary', text: 'Add a card', onclick: () => addDialog() })));
+      el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
+        el('button', { type: 'button', text: 'Import', onclick: () => importDialog(refreshAfter) }),
+        el('button', { type: 'button', class: 'primary', text: 'Add a card', onclick: () => addDialog() }))));
 
     if (hasSample()) {
       wrap.append(el('div', { class: 'banner' },
@@ -54,7 +59,7 @@ export default function portfolio(root) {
       wrap.append(el('div', { class: 'empty' },
         el('strong', { text: all.length ? 'Nothing in this view' : 'No cards yet' }),
         el('span', { text: all.length ? 'Try another card type above.' : 'Add your first card to start tracking its value.' }),
-        all.length ? null : el('button', { type: 'button', class: 'primary', text: 'Add a card', onclick: () => addDialog() })));
+        all.length ? null : el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;justify-content:center' }, el('button', { type: 'button', text: 'Import from a CSV', onclick: () => importDialog(refreshAfter) }), el('button', { type: 'button', class: 'primary', text: 'Add a card', onclick: () => addDialog() }))));
       return;
     }
 
