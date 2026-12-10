@@ -12,19 +12,19 @@ const routes = [
 for (const [route, heading] of routes) {
   test(`#/${route} loads with its heading`, async ({ page }) => {
     await page.goto('/#/' + route);
-    await expect(page.locator('h1').first()).toHaveText(heading);
+    await expect(page.locator('h1').first()).toContainText(heading);
   });
 }
 
 test('the app opens on the dashboard by default', async ({ page }) => {
   await page.goto('/');
-  await expect(page.locator('h1').first()).toHaveText('Dashboard');
+  await expect(page.locator('h1').first()).toContainText('Dashboard');
 });
 
 test('navigation links switch pages and mark the current one', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('link', { name: 'Portfolio' }).first().click();
-  await expect(page.locator('h1').first()).toHaveText('Portfolio');
+  await expect(page.locator('h1').first()).toContainText('Portfolio');
   await expect(page.getByRole('link', { name: 'Portfolio' }).first()).toHaveAttribute('aria-current', 'page');
 });
 

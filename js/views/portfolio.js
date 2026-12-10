@@ -1,5 +1,5 @@
 import { importDialog } from '../importer.js';
-import { el, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANIES, openDialog, GAMES, gameId, gameLabel } from '../ui.js';
+import { el, kana, gbp, deltaEl, variantLabel, conditionName, CONDITION_ORDER, COMPANIES, openDialog, GAMES, gameId, gameLabel } from '../ui.js';
 import { getHoldings, getHolding, addHolding, removeHolding, hasSample, removeSample, updateHolding } from '../store.js';
 import { priceSeries, DAYS, usesLive, conditionFactor } from '../prices.js';
 import { refreshPrices } from '../livePrices.js';
@@ -33,7 +33,7 @@ export default function portfolio(root) {
     wrap.textContent = '';
     const all = getHoldings();
     wrap.append(el('div', { class: 'page-head' },
-      el('div', null, el('h1', { text: 'Portfolio' }),
+      el('div', null, el('h1', null, 'Portfolio', kana('ポートフォリオ')),
         el('p', { class: 'sub', text: 'Raw cards are grouped by condition and graded cards by grader and grade, so each price sits next to its own kind.' })),
       el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' },
         el('button', { type: 'button', text: 'Import', onclick: () => importDialog(refreshAfter) }),

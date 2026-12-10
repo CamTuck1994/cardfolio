@@ -3,7 +3,7 @@
 const TEMPLATE = `
   <div class="page-head">
     <div>
-      <h1>Grade estimate</h1>
+      <h1>Grade estimate<span class="kana" aria-hidden="true">グレード</span></h1>
       <p class="sub">Photograph a card straight on, drag the guides onto its edges and its printed border, and see whether the centring sits inside each grader's published limits. Photos stay in your browser and are never uploaded.</p>
     </div>
   </div>

@@ -1,4 +1,4 @@
-import { el, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js';
+import { el, kana, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js';
 import { getHoldings, hasSample, removeSample } from '../store.js';
 import { portfolioSeries, priceSeries, DAYS } from '../prices.js';
 import { refreshPrices } from '../livePrices.js';
@@ -29,7 +29,7 @@ export default function dashboard(root) {
     const holdings = getHoldings();
 
     wrap.append(el('div', { class: 'page-head' },
-      el('div', null, el('h1', { text: 'Dashboard' }),
+      el('div', null, el('h1', null, 'Dashboard', kana('ダッシュボード')),
         el('p', { class: 'sub', text: 'Everything you hold, valued at today’s prices.' }))));
 
     if (hasSample()) {

@@ -1,4 +1,4 @@
-import { el, gbp } from '../ui.js';
+import { el, kana, gbp } from '../ui.js';
 import { getHoldings, hasSample, removeSample, restoreSample, clearAll } from '../store.js';
 import { source, priceSeries, getConditionFactors, setConditionFactors, CONDITION_DEFAULTS } from '../prices.js';
 import { refreshPrices, getStatus } from '../livePrices.js';
@@ -20,7 +20,7 @@ export default function settings(root) {
     });
 
     wrap.append(
-      el('div', { class: 'page-head' }, el('div', null, el('h1', { text: 'Settings' }))),
+      el('div', { class: 'page-head' }, el('div', null, el('h1', null, 'Settings', kana('設定')))),
       el('section', { class: 'panel' }, el('div', { class: 'rows' },
         el('div', { class: 'row' },
           el('div', null, el('strong', { text: 'Theme' }), el('p', { text: 'Follow your device, or pick light or dark.' })),

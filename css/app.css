@@ -69,7 +69,7 @@ main{padding:30px 28px 64px;max-width:1236px;width:100%;outline:none}
 @media (max-width:860px){
   .app{display:block}
   .nav{position:fixed;left:0;right:0;bottom:0;top:auto;height:auto;flex-direction:row;justify-content:space-around;gap:0;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));border-right:0;border-top:1px solid var(--line);z-index:30}
-  .brand,.nav .spacer,.nav .foot{display:none}
+  .nav .brand,.nav .spacer,.nav .foot{display:none}
   .nav a.link{flex:1;flex-direction:column;gap:2px;font-size:.6875rem;padding:6px 2px;text-align:center}
   main{padding:20px 16px calc(92px + env(safe-area-inset-bottom,0px))}
   h1{font-size:1.65rem}
@@ -295,9 +295,31 @@ details.crit summary{cursor:pointer;font:600 1.2rem/1.25 var(--display);padding:
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 
 /* Izakaya sign touches */
-.brand .kana{font:700 .7rem/1 "Noto Sans JP",var(--display);color:var(--sign);border:1px solid var(--sign);padding:3px 5px;border-radius:3px;margin-left:2px}
-:root[data-theme="light"] .brand .kana{color:#C4182B;border-color:#C4182B}
+.kana{display:inline-block;font:700 .7rem/1 "Noto Sans JP","Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif;letter-spacing:.04em;color:var(--sign);border:1px solid var(--sign);padding:3px 6px;border-radius:3px;margin-left:10px;vertical-align:middle;white-space:nowrap}
+:root[data-theme="light"] .kana{color:#C4182B;border-color:#C4182B}
+h1 .kana{font-size:.72rem;position:relative;top:-.12em}
+/* Phone top bar: the side nav (and its logo) is hidden on small screens, so show the logo here. */
+.topbar{display:none}
+@media (max-width:860px){
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding:calc(12px + env(safe-area-inset-top,0px)) 16px 12px;border-bottom:1px solid var(--line);background:var(--page);box-shadow:0 1px 0 rgba(0,229,255,.18)}
+  .topbar .brand{display:flex;padding:0;font-size:1.15rem}
+  .topbar .city{font:700 .7rem/1 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;color:var(--accent);letter-spacing:.2em;text-shadow:0 0 10px rgba(0,229,255,.6)}
+}
 .hero-figure{text-shadow:none}
 :root:not([data-theme="light"]) .hero-figure{text-shadow:0 0 22px rgba(0,229,255,.45)}
 .layer{box-shadow:0 -16px 48px rgba(0,0,0,.6),inset 0 1px 0 rgba(0,229,255,.12)}
 .layers.flat .layer{box-shadow:none}
+
+/* Phone tuning */
+@media (max-width:560px){
+  .cardgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ctile{padding:8px;gap:8px}
+  .tprice .v{font-size:1.05rem}
+  .tprice{flex-wrap:wrap;gap:0 6px}
+  .tmeta .tname{font-size:.9rem}
+  .stat-tiles>:last-child:nth-child(odd){grid-column:1/-1}
+  .toolbar{gap:8px}
+  .page-head{margin-bottom:14px}
+}
+.layer .hero{overflow:visible}
+.layer .hero::before{right:-10px;top:-50px;width:200px;height:200px;filter:blur(8px)}

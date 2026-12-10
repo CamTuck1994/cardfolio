@@ -1,8 +1,8 @@
-import { el } from '../ui.js';
+import { el, kana } from '../ui.js';
 
 export default function scan(root) {
   root.append(
-    el('div', { class: 'page-head' }, el('div', null, el('h1', { text: 'Scan a card' }),
+    el('div', { class: 'page-head' }, el('div', null, el('h1', null, 'Scan a card', kana('スキャン')),
       el('p', { class: 'sub', text: 'Upload a photo and get the card’s market price for its condition.' }))),
     el('section', { class: 'panel stack' },
       el('div', null, el('span', { class: 'pill warn', text: 'Not built yet' })),

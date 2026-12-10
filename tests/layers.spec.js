@@ -10,7 +10,7 @@ test('the welcome tour has four sheets and working links', async ({ page }) => {
   await page.goto('/#/welcome');
   await expect(page.locator('.welcome .layer')).toHaveCount(4);
   await page.getByRole('link', { name: 'Open the dashboard' }).first().click();
-  await expect(page.locator('h1').first()).toHaveText('Dashboard');
+  await expect(page.locator('h1').first()).toContainText('Dashboard');
 });
 
 test('scrolling makes the sheet underneath recede', async ({ page }) => {
