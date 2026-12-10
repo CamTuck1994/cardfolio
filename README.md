@@ -1,28 +1,49 @@
-# Cardfolio (working name)
+# Cardfolio
 
-A trading card app: track a collection's value, estimate market prices, and check whether a card's centring fits each grading company's published limits.
+A trading card app for Pokémon collectors: track what your collection is worth, see real card images, and check whether a card's centring fits each grading company's published limits.
 
-**Live demo:** https://camtuck1994.github.io/centring-checker/
+**Live demo:** https://camtuck1994.github.io/cardfolio/
+**Test dashboard:** https://camtuck1994.github.io/cardfolio/qa/
+
+> Cardfolio is a working name and needs checking before any public launch. Prices are currently **sample data**, not real market prices.
 
 ## What works now
-- **Dashboard** – collection value, amount paid, raw vs graded split, a value chart with 1M/3M/6M/1Y ranges and a table view.
-- **Portfolio** – raw cards grouped by condition, graded cards grouped by grader and grade. Search the TCGdex card database to add a card with its real image, or add one by hand. Attach your own scan or photo to any card (kept privately in your browser).
-- **Grade** – centring checker with draggable guides, green/red per grader (PSA, BGS, CGC, SGC, TAG, ACE), editable criteria.
-- **Settings** – theme, CSV export, remove sample data, delete everything.
+- **Dashboard** – market value, amount paid, raw vs graded split, a value chart (1M / 3M / 6M / 1Y, with a table view) and the biggest moves.
+- **Portfolio** – raw cards grouped by condition, graded cards grouped by grader and grade.
+  - Search the free [TCGdex](https://tcgdex.dev) card database to add a card with its real image, set and number, or add one by hand.
+  - Cards you already hold get their real image looked up automatically. A match is only accepted when the set or card count agrees; otherwise placeholder art stays.
+  - Attach your own scan or photo to any card. It is resized and kept only in your browser.
+- **Grade** – centring checker with draggable guides, green or red per grader (PSA, BGS, CGC, SGC, TAG, ACE) and editable criteria with source links.
+- **Settings** – light or dark theme, CSV export, remove sample cards, delete everything.
 
 ## Not built yet
-- **Scan** – photo recognition and pricing.
-- **Live prices** – prices are made-up sample data. All price access goes through `js/prices.js`, so a real source can be swapped in.
-- Accounts/sign-up and UK-only filtering.
-- Card images come from TCGdex; their licence terms are not stated in the docs I could read, so check before launch.
+- **Live prices** – all price access goes through `js/prices.js`, so a real source can be swapped in. UK-only filtering needs a paid data source.
+- **Scan** – photo recognition and automatic pricing.
+- **Grade estimate beyond centring** – corners, edges and surface.
+- Accounts and sign-up, a privacy policy and terms.
+- Card image licensing: TCGdex's docs don't state image terms, so check before launch.
 
-## Notes
-- No build step: static HTML, CSS and ES modules. Data is stored in your browser (localStorage); photos never leave it.
-- Grading criteria come from third-party sources that disagree; check the links on the Grade page and edit values as needed.
-- Not affiliated with any grading company or card publisher. "Cardfolio" is a working name and needs checking before launch.
+## Design
+The "Vault" look: dark by default with a light option, brass accent, Inter throughout. Green and red are reserved for gains and losses.
+
+## How it is built
+Static HTML, CSS and ES modules with no build step, hosted on GitHub Pages. Your cards and scans are stored in your browser (localStorage and IndexedDB) and are never uploaded.
+
+Grading criteria come from third-party sources that disagree. Check the links on the Grade page and edit the figures if needed.
+
+Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-64 Playwright checks run on desktop and phone sizes (`tests/`): every page loads with no console errors, nothing scrolls sideways, charts and tooltips work, cards can be added, sorted, removed and survive a reload, the centring guides move by mouse and keyboard, and settings (theme, CSV, delete) behave. One test checks that a card named with HTML is shown as plain text. They run automatically on every push through GitHub Actions.
+86 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+- every page loads with no console errors and nothing scrolls sideways
+- charts, tooltips, time ranges and the table view
+- adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
+- card search, automatic images, wrong-set matches being rejected, and the card database being unreachable
+- adding, replacing and removing your own scans
+- centring guides by mouse and keyboard
+- settings: theme, CSV, delete
+
+The card database is mocked in tests, so they never depend on the network. Tests run on every push through GitHub Actions.
 
 ```
 npm install
@@ -31,9 +52,9 @@ npm test
 ```
 
 ## Test management
-Open `/qa/` on the live site (https://camtuck1994.github.io/centring-checker/qa/). It shows an overview with pass rate and a run-by-run chart, every run with its failures, and a searchable test library with each test's history, pass rate and flaky flag.
+`/qa/` is a small test management site: an overview with pass rate and a run-by-run chart, every run with its failures, and a searchable test library with each test's history, pass rate and flaky flag.
 
 Each run on `main` is saved to `qa/data/runs.json` by the workflow. To record a local run: `npm run test:record`, then commit `qa/data/runs.json`.
 
 ## Run locally
-`python3 -m http.server 8123` then open http://localhost:8123
+`python3 -m http.server 8123`, then open http://localhost:8123
