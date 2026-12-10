@@ -5,14 +5,14 @@
 --pass:#17663a;--pass-bg:#d9f2e3;--fail:#a4211c;--fail-bg:#fbdcda;--warn:#7a4a00;--warn-bg:#fdecc4;--skip:#555A78;--skip-bg:#e3e5f0;
 --c-pass:#2f9e5c;--c-fail:#d9423b;--c-warn:#e2a21a;--c-skip:#a6abc4;color-scheme:light}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Manrope,system-ui,sans-serif}
-h1,h2{font-family:'Instrument Serif',Georgia,serif;line-height:1.15;margin:0}
-h1{font-size:2.6rem;font-weight:400}h2{font-size:1.5rem;font-weight:400;margin-bottom:10px}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2{font-family:Inter,system-ui,sans-serif;line-height:1.15;margin:0}
+h1{font-size:2.1rem;font-weight:700;letter-spacing:-.02em}h2{font-size:1.2rem;font-weight:600;margin-bottom:10px}
 a{color:var(--accent)}
 .skip{position:absolute;left:-999px}.skip:focus{left:8px;top:8px;background:var(--surface);padding:8px;z-index:9}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .bar{display:flex;gap:20px;align-items:center;flex-wrap:wrap;padding:12px 24px;background:var(--surface);border-bottom:1px solid var(--line)}
-.brand{font-family:'Instrument Serif',Georgia,serif;font-size:1.6rem;font-weight:400}
+.brand{font-family:Inter,system-ui,sans-serif;font-size:1.2rem;font-weight:700}
 .bar nav{display:flex;gap:4px;flex:1}
 .bar nav a{padding:6px 14px;border-radius:8px;text-decoration:none;color:var(--muted);font-weight:500}
 .bar nav a[aria-current]{background:var(--sunk);color:var(--ink)}
@@ -25,7 +25,7 @@ main{max-width:1100px;margin:0 auto;padding:28px 24px 64px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:18px}
 .tile{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
 .tile .l{display:block;color:var(--muted);font-size:.875rem}
-.tile .v{display:block;font-family:'Instrument Serif',Georgia,serif;font-size:2.4rem;font-weight:400;line-height:1.15}
+.tile .v{display:block;font-family:Inter,system-ui,sans-serif;font-size:2rem;font-weight:600;line-height:1.15;letter-spacing:-.02em}
 .pill{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:1px 10px;font-size:.8125rem;font-weight:600;white-space:nowrap}
 .pill.passed{background:var(--pass-bg);color:var(--pass)}.pill.failed{background:var(--fail-bg);color:var(--fail)}
 .pill.flaky{background:var(--warn-bg);color:var(--warn)}.pill.skipped{background:var(--skip-bg);color:var(--skip)}
