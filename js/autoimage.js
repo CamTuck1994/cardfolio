@@ -2,6 +2,7 @@
 // It only accepts a match when the set name or the set's card count agrees, so a wrong card is never shown.
 // Each holding is tried once; the result (or "no match") is remembered.
 import { findByExactName, getCard } from './cards.js';
+import { findProduct } from './catalog.js';
 import { getHoldings, getHolding, updateHolding } from './store.js';
 
 let running = false;
@@ -33,17 +34,29 @@ async function resolve(h) {
   return pick(h, await findByExactName(name, undefined, true), n, d);
 }
 
+// Two passes. 1) The catalogue (instant, covers Japanese cards, sealed products and other games) gives every card a picture.
+// 2) For English Pokémon, the card database upgrades it to a sharper picture and links the card for live prices.
 export async function fillImages(onChange) {
   if (running) return;
   running = true;
+  let timer = null, dirty = false;
+  const changed = () => { dirty = true; if (!timer) timer = setTimeout(() => { timer = null; if (dirty) { dirty = false; onChange(); } }, 400); };
   try {
+    for (const h of getHoldings().filter((x) => !x.img && !x.tcgp && !x.tcgpTried).slice()) {
+      if (!getHolding(h.id)) continue;
+      try {
+        const id = await findProduct(h);
+        updateHolding(h.id, id ? { tcgp: id, tcgpTried: true } : { tcgpTried: true });
+        if (id) changed();
+      } catch (e) { /* catalogue unavailable: try again next visit */ }
+    }
     for (const h of getHoldings().filter((x) => !x.img && !x.imgTried && (x.game || 'pokemon') === 'pokemon' && x.kind !== 'sealed' && x.lang !== 'ja').slice()) {
       if (!getHolding(h.id)) continue;
       try {
         const m = await resolve(h);
         updateHolding(h.id, m ? { img: m.img, dbId: m.id, imgTried: true } : { imgTried: true });
-        if (m) onChange();
+        if (m) changed();
       } catch (e) { /* offline or blocked: try again next visit */ }
     }
-  } finally { running = false; }
+  } finally { running = false; if (timer) { clearTimeout(timer); timer = null; } if (dirty) onChange(); }
 }

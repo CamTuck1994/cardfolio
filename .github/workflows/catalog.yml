@@ -23,8 +23,11 @@ jobs:
       - run: node scripts/build-catalog.js
         env:
           ONLY: ${{ github.event.inputs.only }}
+      - name: Check the new data before saving it
+        run: |
+          npm ci
+          npx playwright test tests/performance.spec.js -g "catalogue data health" --project=desktop --reporter=line
       - name: Commit changes
-        if: always()
         run: |
           git config user.name "github-actions"
           git config user.email "actions@users.noreply.github.com"

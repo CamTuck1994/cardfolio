@@ -9,7 +9,7 @@ const UA = 'CardfolioCatalogBuilder/1.0 (+https://github.com/CamTuck1994/cardfol
 const OUT = path.join(__dirname, '..', 'data', 'catalog');
 const WANT = [
   ['pokemon', /^pokemon$/i], ['pokemon-japan', /^pokemon japan$/i], ['cyberpunk', /cyberpunk/i], ['lorcana', /lorcana/i],
-  ['onepiece', /^one piece card game$/i], ['fab', /flesh (and|&) blood/i], ['dbs-fusion', /dragon ball super.*fusion/i]
+  ['onepiece', /^one piece card game$/i], ['fab', /flesh (and|&) blood/i], ['dbs-fusion', /dragon ball super.*fusion/i], ['dbs-ccg', /^dragon ball super ccg$/i]
 ];
 const only = process.env.ONLY ? process.env.ONLY.split(',').map((s) => s.trim()).filter(Boolean) : null;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

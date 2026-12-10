@@ -35,7 +35,7 @@ Grading criteria come from third-party sources that disagree. Check the links on
 Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-138 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+174 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
 - every page loads with no console errors and nothing scrolls sideways
 - charts, tooltips, time ranges and the table view
 - adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
@@ -46,6 +46,8 @@ Not affiliated with any grading company or card publisher.
 - live guide prices: pounds conversion, condition adjustments, own-price override, graded and sample cards left alone, price services being down
 - other card games, sealed products and the game filter
 - importing a Collectr-style CSV: pounds conversion, graded and raw rows, skipped rows, sample cards, bad files
+- catalogue pictures: Japanese cards, sealed products, strict matching, fallbacks
+- performance and data-health budgets (app size, 400-card render time, matching speed, catalogue download counts, catalogue file sanity)
 - settings: theme, CSV, delete, condition adjustments, refresh prices
 
 The card database and exchange-rate service are mocked in tests, so they never depend on the network. Tests run on every push through GitHub Actions.
@@ -63,3 +65,8 @@ Each run on `main` is saved to `qa/data/runs.json` by the workflow. To record a 
 
 ## Run locally
 `python3 -m http.server 8123`, then open http://localhost:8123
+
+## Card catalogue (pictures for Japanese cards, sealed products and other games)
+`scripts/build-catalog.js` copies names, numbers and picture ids from TCGCSV (a free copy of TCGplayer's catalogue) into `data/catalog/`.
+It runs weekly in GitHub Actions (`.github/workflows/catalog.yml`), checks its own output, and only saves data that passes. The app never calls TCGCSV itself.
+See `PROJECT.md` for the full project brief.
