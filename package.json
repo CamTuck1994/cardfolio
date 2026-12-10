@@ -3,7 +3,9 @@
   "private": true,
   "scripts": {
     "serve": "python3 -m http.server 8123",
-    "test": "playwright test"
+    "test": "playwright test",
+    "record": "node scripts/record-run.js",
+    "test:record": "playwright test; node scripts/record-run.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"

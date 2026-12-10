@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: write   # lets the run save its results into qa/data/runs.json
+
 jobs:
   playwright:
     runs-on: ubuntu-latest
@@ -17,12 +20,33 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test
+
+      - name: Run tests
+        id: tests
+        run: npx playwright test
+        continue-on-error: true
+
+      # Save this run to the test management page (main branch only).
+      - name: Record run
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          node scripts/record-run.js --source ci
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add qa/data/runs.json
+          git commit -m "Record test run [skip ci]" || exit 0
+          git pull --rebase origin main
+          git push origin HEAD:main
+
       - uses: actions/upload-artifact@v4
-        if: failure()
+        if: steps.tests.outcome == 'failure'
         with:
           name: playwright-report
           path: |
             playwright-report/
             test-results/
           retention-days: 14
+
+      - name: Fail the job if tests failed
+        if: steps.tests.outcome == 'failure'
+        run: exit 1

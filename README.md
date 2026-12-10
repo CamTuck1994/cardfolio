@@ -29,5 +29,10 @@ npx playwright install chromium
 npm test
 ```
 
+## Test management
+Open `/qa/` on the live site (https://camtuck1994.github.io/centring-checker/qa/). It shows an overview with pass rate and a run-by-run chart, every run with its failures, and a searchable test library with each test's history, pass rate and flaky flag.
+
+Each run on `main` is saved to `qa/data/runs.json` by the workflow. To record a local run: `npm run test:record`, then commit `qa/data/runs.json`.
+
 ## Run locally
 `python3 -m http.server 8123` then open http://localhost:8123

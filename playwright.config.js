@@ -4,7 +4,11 @@ module.exports = defineConfig({
   testDir: './tests',
   fullyParallel: true,
   retries: process.env.CI ? 1 : 0,
-  reporter: process.env.CI ? [['github'], ['html', { open: 'never' }]] : 'list',
+  reporter: [
+    process.env.CI ? ['github'] : ['list'],
+    ['json', { outputFile: 'playwright-results.json' }],
+    ...(process.env.CI ? [['html', { open: 'never' }]] : []),
+  ],
   use: { baseURL: 'http://localhost:8123/', trace: 'retain-on-failure' },
   webServer: {
     command: 'python3 -m http.server 8123',
