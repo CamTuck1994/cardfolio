@@ -145,7 +145,7 @@ export default function grade(root) {
       c.fillStyle = '#FFFFFF'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
       c.fillText('Sample card drawn by this page', 406, 952);
     } else {
-      // An original card back: white body, grey diamond lattice, diamond emblem. Not any real card's back.
+      // An original card back: white body, grey diamond lattice, circle emblem. Not any real card's back.
       const bgc = c.createLinearGradient(40, 50, 760, 1050); bgc.addColorStop(0, '#F3F4F8'); bgc.addColorStop(1, '#D5D9E6');
       rr(c, 40, 50, 720, 1000, 28); c.fillStyle = bgc; c.fill();
       c.fillStyle = '#FFFFFF'; c.fillRect(76, 100, 640, 880);
@@ -157,9 +157,9 @@ export default function grade(root) {
       }
       c.restore();
       c.strokeStyle = '#8A93AE'; c.lineWidth = 4; c.strokeRect(76, 100, 640, 880);
-      for (let i = 1; i <= 4; i++) {
+      for (let i = 4; i >= 1; i--) {
         const r = 40 + i * 52;
-        c.beginPath(); c.moveTo(396, 540 - r); c.lineTo(396 + r * 0.72, 540); c.lineTo(396, 540 + r); c.lineTo(396 - r * 0.72, 540); c.closePath();
+        c.beginPath(); c.arc(396, 540, r, 0, Math.PI * 2);
         c.fillStyle = i % 2 ? '#FFFFFF' : '#E3E6F0'; c.fill(); c.strokeStyle = '#8A93AE'; c.lineWidth = 3; c.stroke();
       }
       c.fillStyle = '#8A93AE'; c.beginPath(); c.arc(396, 540, 16, 0, Math.PI * 2); c.fill();
