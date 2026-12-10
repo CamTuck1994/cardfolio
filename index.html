@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Centring checker</title>
+<meta name="claude:search" content="A centring measuring tool for graded trading cards. Upload a front and back photo, drag guide lines onto the card edges and the printed border, and see left/right and top/bottom ratios checked against editable criteria for PSA, BGS, CGC, SGC, TAG and ACE. Guide lines turn green where centring is within the chosen grade and red where it is not. Similar to a pre-grade or card centering checker.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap">
+<style>
+/* Plan: an inspection bench. Cool concrete surround, quiet panels, one loud thing: the measuring guides.
+   Layout: large canvas left, readout and verdicts right, criteria cards and sources below. */
+:root{
+  --bench:#E2E7EA;
+  --well:#C9D1D6;
+  --paper:#F7F9FA;
+  --ink:#12191E;
+  --muted:#53626C;
+  --line:#C2CBD1;
+  --accent:#2B3FD6;
+  --accent-ink:#FFFFFF;
+  --pass:#14683F;--pass-bg:#D6F0E2;
+  --fail:#A8231B;--fail-bg:#FADCD9;
+  --warn:#5C4300;--warn-bg:#FFEFC2;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Figtree",system-ui,-apple-system,"Segoe UI",sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bench:#0E1316;--well:#080B0D;--paper:#171F24;--ink:#E6EEF2;--muted:#9DAFBA;--line:#2B3942;
+    --accent:#93A2FF;--accent-ink:#0A0F33;
+    --pass:#7BE3AE;--pass-bg:#10382A;
+    --fail:#FF9D95;--fail-bg:#4A1E1B;
+    --warn:#F3D98A;--warn-bg:#4A3A0A;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bench:#0E1316;--well:#080B0D;--paper:#171F24;--ink:#E6EEF2;--muted:#9DAFBA;--line:#2B3942;
+  --accent:#93A2FF;--accent-ink:#0A0F33;
+  --pass:#7BE3AE;--pass-bg:#10382A;
+  --fail:#FF9D95;--fail-bg:#4A1E1B;
+  --warn:#F3D98A;--warn-bg:#4A3A0A;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bench);color:var(--ink);font:400 16px/1.5 var(--body)}
+.page{max-width:1280px;margin:0 auto;padding:28px 16px 56px}
+h1{font:700 2.1rem/1.1 var(--display);margin:0 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h2{font:700 1.15rem/1.25 var(--display);margin:0 0 10px;text-wrap:balance}
+h3{font:600 1rem/1.3 var(--display);margin:0}
+p{margin:0}
+.lede{color:var(--muted);max-width:68ch;margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px;align-items:start}
+@media (max-width:960px){.layout{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 12px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-radius:0;background:transparent;color:var(--ink);padding:8px 16px}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+button,.btn{font:500 .9375rem var(--body);border:1px solid var(--line);background:var(--paper);color:var(--ink);border-radius:8px;padding:8px 14px;cursor:pointer;display:inline-block;line-height:1.4}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);border:0}
+.sr:focus-visible + .btn,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.well{position:relative;background:var(--well);border-radius:10px;padding:12px;display:flex;justify-content:center;min-height:240px}
+canvas#stage{display:block;max-width:100%;touch-action:none;border-radius:6px;background:var(--well)}
+#loupe{position:absolute;top:20px;width:150px;height:150px;border:2px solid #fff;border-radius:8px;box-shadow:0 2px 12px rgba(0,0,0,.5);display:none;pointer-events:none;background:#000}
+#loupe.left{left:20px}#loupe.right{right:20px}
+.hint{color:var(--muted);font-size:.9rem;margin:10px 0 0;max-width:80ch}
+.note{margin:10px 0 0;padding:8px 12px;border-radius:8px;background:var(--warn-bg);color:var(--warn);font-size:.9rem}
+.note[hidden]{display:none}
+.selname{font-weight:600;color:var(--ink)}
+label.field{display:block;font-size:.875rem;font-weight:600;margin:0 0 4px}
+select,input[type=number]{font:inherit;color:var(--ink);background:var(--bench);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+select{width:100%}
+.stack{display:grid;gap:16px}
+.limits{color:var(--muted);font-size:.875rem;margin:6px 0 0}
+table{border-collapse:collapse;width:100%;font-size:.9375rem}
+th,td{text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;font-size:.8125rem;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.num{font-variant-numeric:tabular-nums}
+.sub{display:block;color:var(--muted);font-size:.8125rem}
+.pill{display:inline-block;border-radius:999px;padding:1px 10px;font-size:.8125rem;font-weight:600;white-space:nowrap}
+.pill.pass{background:var(--pass-bg);color:var(--pass)}
+.pill.fail{background:var(--fail-bg);color:var(--fail)}
+.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.pill.none{background:var(--bench);color:var(--muted)}
+.verdicts{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.verdicts li{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.verdicts li:last-child{border-bottom:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin:20px 0 0}
+.card .head{display:flex;justify-content:space-between;gap:10px;align-items:baseline;margin:0 0 6px}
+.card .cnote{color:var(--muted);font-size:.875rem;margin:0 0 8px}
+tr.best td{font-weight:600}
+tr.best td:first-child{box-shadow:inset 3px 0 0 var(--accent)}
+details{margin:20px 0 0}
+summary{cursor:pointer;font:700 1.15rem/1.25 var(--display);padding:4px 0}
+.edit{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin:12px 0}
+.edit fieldset{border:1px solid var(--line);border-radius:8px;margin:0;padding:10px 12px;background:var(--paper)}
+.edit legend{font-weight:600;padding:0 6px}
+.edit .row{display:grid;grid-template-columns:56px 1fr 1fr;gap:8px;align-items:end;margin:6px 0}
+.edit .row span{font-weight:600;padding-bottom:7px}
+.edit input{width:100%}
+.edit label{font-size:.75rem;color:var(--muted);display:block}
+.sources{margin:24px 0 0;color:var(--muted);font-size:.9rem;max-width:90ch}
+.sources ul{margin:6px 0 0;padding-left:20px}
+.sources a{color:var(--accent)}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Centring checker</h1>
+  <p class="lede">Photograph a card straight on, drag the guides onto its edges and its printed border, and see whether the centring sits inside each grader's published limits. Photos stay in your browser and are never uploaded.</p>
+
+  <div class="layout">
+    <section aria-labelledby="stage-h">
+      <h2 id="stage-h" class="sr">Measure a card</h2>
+      <div class="toolbar">
+        <div class="seg" role="group" aria-label="Card side">
+          <button type="button" id="side-front" aria-pressed="true">Front</button>
+          <button type="button" id="side-back" aria-pressed="false">Back</button>
+        </div>
+        <input class="sr" type="file" id="up-front" accept="image/*">
+        <label class="btn primary" for="up-front">Upload front photo</label>
+        <input class="sr" type="file" id="up-back" accept="image/*">
+        <label class="btn" for="up-back">Upload back photo</label>
+        <button type="button" id="reset-guides">Reset guides</button>
+        <button type="button" id="use-samples">Use sample cards</button>
+      </div>
+      <div class="well" id="well">
+        <canvas id="stage" tabindex="0" aria-label="Card photo with measuring guides. Drag a guide, or use the arrow keys to move the selected one."></canvas>
+        <canvas id="loupe" width="300" height="300" aria-hidden="true"></canvas>
+      </div>
+      <p class="note" id="banner" hidden></p>
+      <p class="hint">White dashed guides mark the outer edge of the card. Coloured guides mark where the printed border meets the artwork. Drag a guide, or press the arrow keys to nudge the selected one and [ and ] to switch guides. <span class="selname" id="selname" aria-live="polite"></span></p>
+      <p class="hint" id="msg" aria-live="polite"></p>
+    </section>
+
+    <aside class="stack" aria-label="Results">
+      <div class="panel">
+        <label class="field" for="target">Colour the guides for</label>
+        <select id="target"></select>
+        <p class="limits" id="limits"></p>
+      </div>
+      <div class="panel">
+        <h2>Your measurements</h2>
+        <table>
+          <thead><tr><th></th><th>Left / right</th><th>Top / bottom</th></tr></thead>
+          <tbody id="readout"></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <h2>What centring allows</h2>
+        <ul class="verdicts" id="verdicts"></ul>
+        <p class="hint">Centring is one of four things graders judge. Corners, edges and surface are not assessed here, so this is not a grade prediction.</p>
+      </div>
+    </aside>
+  </div>
+
+  <section aria-labelledby="cards-h">
+    <h2 id="cards-h" style="margin-top:28px">Grader by grader</h2>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <details id="editor">
+    <summary>Edit the criteria</summary>
+    <p class="hint">Published figures change and sources disagree, so check the grader's own page and correct anything here. A value of 55 means 55/45. Leave the back blank where no back figure is published. Changes are kept in this browser.</p>
+    <div class="edit" id="edit"></div>
+    <button type="button" id="reset-crit">Restore the starting figures</button>
+  </details>
+
+  <section class="sources" aria-labelledby="src-h">
+    <h2 id="src-h">Where the starting figures came from</h2>
+    <p>Compiled in December 2026 from third-party guides, not from the graders themselves. Where they conflicted, the figure is marked as uncertain on its card.</p>
+    <ul>
+      <li><a href="https://blakecrosley.com/blog/how-card-centering-is-judged">How card centering is judged, and how to measure it</a></li>
+      <li><a href="https://cardgrade.io/tools/centering">Centering requirements by grader (cardgrade.io)</a></li>
+      <li><a href="https://pregradecards.com/blog/card-centering-guide-2026-psa-bgs-cgc-centering-requirements">Card centering guide 2026 (pregradecards.com)</a></li>
+      <li><a href="https://blog.acegrading.com/?p=33">How ACE Grading measures centering (ACE blog)</a></li>
+    </ul>
+  </section>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var $ = function(id){ return document.getElementById(id); };
+  var KEYS = ['oL','oR','oT','oB','iL','iR','iT','iB'];
+  var LABEL = {oL:'Outer left edge',oR:'Outer right edge',oT:'Outer top edge',oB:'Outer bottom edge',iL:'Inner left border',iR:'Inner right border',iT:'Inner top border',iB:'Inner bottom border'};
+  var COL = {pass:'#22D17F', fail:'#FF5A52', neutral:'#5AB0FF'};
+  var GAP = 0.003;
+  var CRIT_KEY = 'centring-criteria-v1';
+
+  var DEFAULTS = [
+    {id:'psa', name:'PSA', conf:'good', note:'PSA lists 55/45 for a 10. Older guides still quote 60/40.',
+     tiers:[{g:'10',f:55,b:75},{g:'9',f:60,b:90},{g:'8',f:65,b:90}]},
+    {id:'bgs', name:'BGS', conf:'good', note:'Centring sub-grade only. The overall BGS grade averages four sub-grades.',
+     tiers:[{g:'10',f:50,b:55},{g:'9.5',f:55,b:60},{g:'9',f:60,b:70},{g:'8.5',f:60,b:80}]},
+    {id:'cgc', name:'CGC', conf:'low', note:'Sources disagree on CGC backs, and CGC publishes few trading card figures below a 10.',
+     tiers:[{g:'10',f:55,b:60},{g:'9',f:65,b:70},{g:'8',f:70,b:null}]},
+    {id:'sgc', name:'SGC', conf:'mixed', note:'SGC publishes no back figure at any grade.',
+     tiers:[{g:'10',f:55,b:null},{g:'9',f:60,b:null}]},
+    {id:'tag', name:'TAG', conf:'mixed', note:'Some sources quote 51/49 for a TAG Pristine. These are the Gem Mint figures.',
+     tiers:[{g:'10',f:55,b:65},{g:'9',f:60,b:75},{g:'8',f:65,b:null}]},
+    {id:'ace', name:'ACE', conf:'low', note:'One source quotes under 60/40 for an ACE 10, another quotes 50/50 within 2%. ACE gives no back figure for a 10. Check ACE’s own page and edit these numbers.',
+     tiers:[{g:'10',f:60,b:null,strict:true}]}
+  ];
+  var CONF = {good:['Sources agree','pass'], mixed:['Some disagreement','warn'], low:['Uncertain','fail']};
+
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  function loadCrit(){
+    var c = clone(DEFAULTS);
+    try {
+      var raw = localStorage.getItem(CRIT_KEY); if (!raw) return c;
+      var saved = JSON.parse(raw);
+      c.forEach(function(co){
+        var sc = saved[co.id];
+        if (sc && sc.length === co.tiers.length) {
+          co.tiers.forEach(function(t, i){
+            if (sc[i] && typeof sc[i].f === 'number') { t.f = sc[i].f; t.b = typeof sc[i].b === 'number' ? sc[i].b : null; }
+          });
+        }
+      });
+    } catch (e) {}
+    return c;
+  }
+  function saveCrit(){
+    try {
+      var o = {};
+      crit.forEach(function(co){ o[co.id] = co.tiers.map(function(t){ return {f:t.f, b:t.b}; }); });
+      localStorage.setItem(CRIT_KEY, JSON.stringify(o));
+    } catch (e) {}
+  }
+  var crit = loadCrit();
+
+  /* ---------- sample cards, drawn here so the tool opens in a working state ---------- */
+  function rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+  function makeSample(kind){
+    var cv = document.createElement('canvas'); cv.width = 800; cv.height = 1100;
+    var c = cv.getContext('2d');
+    var bg = c.createLinearGradient(0,0,800,1100); bg.addColorStop(0,'#2B3238'); bg.addColorStop(1,'#1B2024');
+    c.fillStyle = bg; c.fillRect(0,0,800,1100);
+    if (kind === 'front') {
+      var cg = c.createLinearGradient(40,50,760,1050); cg.addColorStop(0,'#F3C842'); cg.addColorStop(1,'#E0A21A');
+      rr(c,40,50,720,1000,28); c.fillStyle = cg; c.fill();
+      var ag = c.createLinearGradient(0,112,0,992); ag.addColorStop(0,'#7FD3E8'); ag.addColorStop(0.6,'#E9F6F2'); ag.addColorStop(1,'#2E6F8E');
+      c.fillStyle = ag; c.fillRect(86,112,640,880);
+      c.fillStyle = '#FFC857'; c.beginPath(); c.arc(520,330,92,0,Math.PI*2); c.fill();
+      c.fillStyle = '#2F5D7C'; c.beginPath(); c.moveTo(86,820); c.lineTo(300,520); c.lineTo(470,760); c.lineTo(600,600); c.lineTo(726,820); c.lineTo(726,992); c.lineTo(86,992); c.closePath(); c.fill();
+      c.fillStyle = '#1F4560'; c.beginPath(); c.moveTo(86,900); c.lineTo(250,740); c.lineTo(420,900); c.lineTo(560,780); c.lineTo(726,930); c.lineTo(726,992); c.lineTo(86,992); c.closePath(); c.fill();
+      c.strokeStyle = '#7A5A10'; c.lineWidth = 3; c.strokeRect(86,112,640,880);
+      c.fillStyle = '#FFFFFF'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
+      c.fillText('Sample card drawn by this page', 406, 952);
+    } else {
+      var bgc = c.createLinearGradient(40,50,760,1050); bgc.addColorStop(0,'#2447B8'); bgc.addColorStop(1,'#16307F');
+      rr(c,40,50,720,1000,28); c.fillStyle = bgc; c.fill();
+      c.fillStyle = '#0F2260'; c.fillRect(76,100,640,880);
+      c.strokeStyle = '#9DB2FF'; c.lineWidth = 3; c.strokeRect(76,100,640,880);
+      for (var i = 1; i <= 6; i++) { c.beginPath(); c.arc(396,540,i*52,0,Math.PI*2); c.strokeStyle = 'rgba(190,205,255,' + (0.9 - i*0.1) + ')'; c.lineWidth = 4; c.stroke(); }
+      c.fillStyle = '#C9D5FF'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
+      c.fillText('Sample back', 396, 940);
+    }
+    return cv;
+  }
+  function sampleSide(kind){
+    return {state:'sample', touched:true, src:makeSample(kind), w:800, h:1100,
+      g: kind === 'front'
+        ? {oL:40/800,oR:760/800,oT:50/1100,oB:1050/1100,iL:86/800,iR:726/800,iT:112/1100,iB:992/1100}
+        : {oL:40/800,oR:760/800,oT:50/1100,oB:1050/1100,iL:76/800,iR:716/800,iT:100/1100,iB:980/1100}};
+  }
+  function defaultGuides(){ return {oL:.06,oR:.94,oT:.05,oB:.95,iL:.14,iR:.86,iT:.11,iB:.89}; }
+  function emptySide(){ return {state:'empty', touched:false, src:null, w:720, h:1000, g:defaultGuides()}; }
+
+  var sides = {front: sampleSide('front'), back: sampleSide('back')};
+  var side = 'front', sel = 'iL', drag = null;
+  var cssW = 0, cssH = 0, dpr = 1;
+  var canvas = $('stage'), well = $('well'), loupe = $('loupe');
+
+  function cur(){ return sides[side]; }
+  function css(n){ return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+
+  /* ---------- measuring ---------- */
+  function measure(s){
+    if (!s || s.state === 'empty' || !s.touched) return null;
+    var g = s.g, l = g.iL-g.oL, r = g.oR-g.iR, t = g.iT-g.oT, b = g.oB-g.iB;
+    if (l <= 0 || r <= 0 || t <= 0 || b <= 0) return null;
+    return {l:l, r:r, t:t, b:b, lr:Math.max(l,r)/(l+r)*100, tb:Math.max(t,b)/(t+b)*100};
+  }
+  function r1(v){ return Math.round(v*10)/10; }
+  function within(v, lim, strict){ v = r1(v); return strict ? v < lim : v <= lim; }
+  function ratio(v){ return r1(v).toFixed(1) + ' / ' + r1(100 - v).toFixed(1); }
+  function limText(lim, strict){ return (strict ? 'under ' : '') + lim + '/' + (100 - lim); }
+
+  function targetTier(){
+    var p = $('target').value.split(':');
+    var co = crit.filter(function(c){ return c.id === p[0]; })[0] || crit[0];
+    return {co:co, tier:co.tiers[+p[1]] || co.tiers[0]};
+  }
+  function axisState(sideKey){
+    var m = measure(sides[sideKey]), t = targetTier();
+    var lim = t.tier[sideKey === 'front' ? 'f' : 'b'];
+    if (!m || lim == null) return {lr:'neutral', tb:'neutral'};
+    return {lr: within(m.lr, lim, t.tier.strict) ? 'pass' : 'fail', tb: within(m.tb, lim, t.tier.strict) ? 'pass' : 'fail'};
+  }
+
+  function evalTier(t){
+    var fm = measure(sides.front), bm = measure(sides.back);
+    var f = fm ? (within(fm.lr, t.f, t.strict) && within(fm.tb, t.f, t.strict)) : null;
+    var bState = 'na';
+    if (t.b != null) { bState = bm ? ((within(bm.lr, t.b) && within(bm.tb, t.b)) ? 'pass' : 'fail') : 'unmeasured'; }
+    var status;
+    if (f === null) status = 'nofront';
+    else if (!f || bState === 'fail') status = 'fail';
+    else if (bState === 'unmeasured') status = 'passFront';
+    else status = 'pass';
+    return {status:status, bState:bState};
+  }
+  function bestTier(co){
+    for (var i = 0; i < co.tiers.length; i++) {
+      var e = evalTier(co.tiers[i]);
+      if (e.status === 'pass' || e.status === 'passFront') return {idx:i, partial:e.status === 'passFront'};
+    }
+    return {idx:-1, partial:false};
+  }
+
+  /* ---------- drawing ---------- */
+  function paintGuides(ctx, mx, my, W, H, lw, grips){
+    var s = cur(), g = s.g, ax = axisState(side);
+    KEYS.forEach(function(k){
+      var v = g[k], vert = (k.charAt(1) === 'L' || k.charAt(1) === 'R'), outer = k.charAt(0) === 'o';
+      var col = outer ? '#FFFFFF' : COL[vert ? ax.lr : ax.tb];
+      ctx.beginPath();
+      if (vert) { var x = mx(v); ctx.moveTo(x,0); ctx.lineTo(x,H); } else { var y = my(v); ctx.moveTo(0,y); ctx.lineTo(W,y); }
+      ctx.setLineDash(outer ? [9*lw,6*lw] : []);
+      ctx.lineWidth = (k === sel ? 5 : 4) * lw; ctx.strokeStyle = 'rgba(0,0,0,.6)'; ctx.stroke();
+      ctx.lineWidth = (k === sel ? 3 : 2) * lw; ctx.strokeStyle = col; ctx.stroke();
+      ctx.setLineDash([]);
+      if (grips) {
+        var gx = vert ? mx(v) : W * (outer ? .3 : .7), gy = vert ? H * (outer ? .3 : .7) : my(v);
+        ctx.beginPath(); ctx.arc(gx, gy, k === sel ? 9 : 7, 0, Math.PI*2);
+        ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.stroke();
+      }
+    });
+  }
+  function draw(){
+    var s = cur(), ctx = canvas.getContext('2d');
+    ctx.setTransform(dpr,0,0,dpr,0,0);
+    ctx.clearRect(0,0,cssW,cssH);
+    if (s.src) {
+      ctx.drawImage(s.src, 0, 0, cssW, cssH);
+      paintGuides(ctx, function(n){ return n*cssW; }, function(n){ return n*cssH; }, cssW, cssH, 1, true);
+    } else {
+      ctx.fillStyle = css('--paper'); ctx.fillRect(0,0,cssW,cssH);
+      ctx.fillStyle = css('--muted'); ctx.font = '500 16px ' + css('--body'); ctx.textAlign = 'center';
+      ctx.fillText('No ' + side + ' photo yet', cssW/2, cssH/2 - 8);
+      ctx.fillText('Drop an image here or use Upload', cssW/2, cssH/2 + 16);
+    }
+  }
+  function drawLoupe(px, py){
+    var s = cur(); if (!s.src) return;
+    var Z = 6, L = 300, ctx = loupe.getContext('2d');
+    var k = s.w / cssW;
+    var rw = (150 / Z) * k; // region width in image pixels
+    var ix = px * k, iy = py * k, rx = ix - rw/2, ry = iy - rw/2;
+    ctx.setTransform(1,0,0,1,0,0);
+    ctx.fillStyle = '#000'; ctx.fillRect(0,0,L,L);
+    ctx.drawImage(s.src, rx, ry, rw, rw, 0, 0, L, L);
+    paintGuides(ctx, function(n){ return (n*s.w - rx) / rw * L; }, function(n){ return (n*s.h - ry) / rw * L; }, L, L, 1, false);
+    ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1; ctx.beginPath();
+    ctx.moveTo(L/2-10, L/2); ctx.lineTo(L/2+10, L/2); ctx.moveTo(L/2, L/2-10); ctx.lineTo(L/2, L/2+10); ctx.stroke();
+  }
+  function fit(){
+    var s = cur(), wrapW = Math.max(200, well.clientWidth - 24);
+    var maxH = Math.max(340, Math.min(window.innerHeight * 0.78, 900));
+    var sc = Math.min(wrapW / s.w, maxH / s.h);
+    cssW = Math.floor(s.w * sc); cssH = Math.floor(s.h * sc);
+    dpr = window.devicePixelRatio || 1;
+    canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
+    canvas.width = Math.round(cssW * dpr); canvas.height = Math.round(cssH * dpr);
+    draw();
+  }
+
+  /* ---------- pointer and keyboard ---------- */
+  function pt(e){ var r = canvas.getBoundingClientRect(); return {x:e.clientX - r.left, y:e.clientY - r.top}; }
+  function isVert(k){ return k.charAt(1) === 'L' || k.charAt(1) === 'R'; }
+  function hit(p, touch){
+    var s = cur(); if (!s.src) return null;
+    var best = null, bd = touch ? 24 : 11;
+    KEYS.forEach(function(k){
+      var d = isVert(k) ? Math.abs(p.x - s.g[k]*cssW) : Math.abs(p.y - s.g[k]*cssH);
+      if (d < bd || (d === bd && best && k.charAt(0) === 'i')) { bd = d; best = k; }
+    });
+    return best;
+  }
+  function bounds(k){
+    var g = cur().g;
+    switch (k) {
+      case 'oL': return [0, g.iL - GAP]; case 'iL': return [g.oL + GAP, g.iR - GAP];
+      case 'iR': return [g.iL + GAP, g.oR - GAP]; case 'oR': return [g.iR + GAP, 1];
+      case 'oT': return [0, g.iT - GAP]; case 'iT': return [g.oT + GAP, g.iB - GAP];
+      case 'iB': return [g.iT + GAP, g.oB - GAP]; default: return [g.iB + GAP, 1];
+    }
+  }
+  function setLine(k, v){
+    var b = bounds(k), s = cur();
+    s.g[k] = Math.min(b[1], Math.max(b[0], v));
+    s.touched = true;
+    refresh();
+  }
+  var pending = false;
+  function refresh(){
+    draw();
+    if (!pending) { pending = true; requestAnimationFrame(function(){ pending = false; renderPanels(); }); }
+  }
+  canvas.addEventListener('pointerdown', function(e){
+    var p = pt(e), k = hit(p, e.pointerType === 'touch');
+    if (!k) return;
+    sel = k; drag = k;
+    try { canvas.setPointerCapture(e.pointerId); } catch (x) {}
+    e.preventDefault(); moveTo(p);
+  });
+  function moveTo(p){
+    var s = cur();
+    setLine(drag, isVert(drag) ? p.x / cssW : p.y / cssH);
+    loupe.style.display = 'block';
+    loupe.className = p.x > cssW / 2 ? 'left' : 'right';
+    drawLoupe(p.x, p.y);
+    $('selname').textContent = 'Selected: ' + LABEL[sel] + '.';
+  }
+  canvas.addEventListener('pointermove', function(e){
+    var p = pt(e);
+    if (drag) { moveTo(p); return; }
+    var k = hit(p, false);
+    canvas.style.cursor = k ? (isVert(k) ? 'ew-resize' : 'ns-resize') : 'default';
+  });
+  function endDrag(){ drag = null; loupe.style.display = 'none'; draw(); }
+  canvas.addEventListener('pointerup', endDrag);
+  canvas.addEventListener('pointercancel', endDrag);
+  canvas.addEventListener('keydown', function(e){
+    var s = cur(); if (!s.src) return;
+    var i = KEYS.indexOf(sel), step = e.shiftKey ? 0.005 : 0.001;
+    if (e.key === ']') { sel = KEYS[(i + 1) % 8]; }
+    else if (e.key === '[') { sel = KEYS[(i + 7) % 8]; }
+    else if (isVert(sel) && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { setLine(sel, s.g[sel] + (e.key === 'ArrowRight' ? step : -step)); }
+    else if (!isVert(sel) && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { setLine(sel, s.g[sel] + (e.key === 'ArrowDown' ? step : -step)); }
+    else return;
+    e.preventDefault();
+    $('selname').textContent = 'Selected: ' + LABEL[sel] + '.';
+    draw();
+  });
+
+  /* ---------- loading photos ---------- */
+  function loadFile(file, which){
+    var msg = $('msg');
+    if (!file) return;
+    if (!/^image\//.test(file.type)) { msg.textContent = 'That file is not an image. Use a JPG, PNG or WebP photo.'; return; }
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var w = img.naturalWidth, h = img.naturalHeight, sc = Math.min(1, 2400 / Math.max(w, h));
+      var cv = document.createElement('canvas'); cv.width = Math.round(w * sc); cv.height = Math.round(h * sc);
+      cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+      URL.revokeObjectURL(url);
+      var other = which === 'front' ? 'back' : 'front';
+      sides[which] = {state:'photo', touched:false, src:cv, w:cv.width, h:cv.height, g:defaultGuides()};
+      if (sides[other].state === 'sample') sides[other] = emptySide();
+      side = which; sel = 'oL';
+      msg.textContent = 'Loaded ' + which + ' photo. Drag each guide onto the card to start measuring.';
+      syncSide(); fit(); renderPanels();
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); msg.textContent = 'That image could not be read. Try a different file.'; };
+    img.src = url;
+  }
+  $('up-front').addEventListener('change', function(e){ loadFile(e.target.files[0], 'front'); e.target.value = ''; });
+  $('up-back').addEventListener('change', function(e){ loadFile(e.target.files[0], 'back'); e.target.value = ''; });
+  well.addEventListener('dragover', function(e){ e.preventDefault(); });
+  well.addEventListener('drop', function(e){ e.preventDefault(); if (e.dataTransfer && e.dataTransfer.files[0]) loadFile(e.dataTransfer.files[0], side); });
+
+  function syncSide(){
+    $('side-front').setAttribute('aria-pressed', side === 'front');
+    $('side-back').setAttribute('aria-pressed', side === 'back');
+    $('selname').textContent = 'Selected: ' + LABEL[sel] + '.';
+  }
+  $('side-front').addEventListener('click', function(){ side = 'front'; syncSide(); fit(); renderPanels(); });
+  $('side-back').addEventListener('click', function(){ side = 'back'; syncSide(); fit(); renderPanels(); });
+  $('reset-guides').addEventListener('click', function(){
+    var s = cur();
+    if (s.state === 'sample') sides[side] = sampleSide(side);
+    else if (s.state === 'photo') { s.g = defaultGuides(); s.touched = false; }
+    fit(); renderPanels();
+  });
+  $('use-samples').addEventListener('click', function(){
+    sides = {front: sampleSide('front'), back: sampleSide('back')};
+    $('msg').textContent = 'Sample cards restored.';
+    fit(); renderPanels();
+  });
+
+  /* ---------- panels ---------- */
+  function el(tag, cls, text){ var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  function pill(kind, text){ return el('span', 'pill ' + kind, text); }
+
+  function readoutCell(sideKey, axis){
+    var td = el('td', 'num'), s = sides[sideKey], m = measure(s), t = targetTier();
+    if (!m) {
+      td.appendChild(document.createTextNode('Not measured'));
+      var why = s.state === 'empty' ? 'No photo' : 'Guides not placed';
+      td.appendChild(el('span', 'sub', why));
+      return td;
+    }
+    var v = m[axis], heavy = axis === 'lr' ? (m.l >= m.r ? 'wider on the left' : 'wider on the right') : (m.t >= m.b ? 'wider at the top' : 'wider at the bottom');
+    td.appendChild(document.createTextNode(ratio(v)));
+    td.appendChild(el('span', 'sub', heavy));
+    var lim = t.tier[sideKey === 'front' ? 'f' : 'b'];
+    if (lim == null) td.appendChild(pill('none', 'No limit published'));
+    else td.appendChild(pill(within(v, lim, t.tier.strict) ? 'pass' : 'fail', (within(v, lim, t.tier.strict) ? 'Within ' : 'Outside ') + limText(lim, t.tier.strict)));
+    return td;
+  }
+
+  function renderPanels(){
+    var t = targetTier();
+    $('limits').textContent = t.co.name + ' ' + t.tier.g + ': front ' + limText(t.tier.f, t.tier.strict) + ', back ' + (t.tier.b == null ? 'no figure published' : limText(t.tier.b)) + '.';
+
+    var ro = $('readout'); ro.textContent = '';
+    ['front','back'].forEach(function(k){
+      var tr = el('tr'); var th = el('th', null, k === 'front' ? 'Front' : 'Back'); th.scope = 'row'; th.style.fontSize = '.9375rem'; th.style.color = 'inherit';
+      tr.appendChild(th); tr.appendChild(readoutCell(k, 'lr')); tr.appendChild(readoutCell(k, 'tb')); ro.appendChild(tr);
+    });
+
+    var vl = $('verdicts'); vl.textContent = '';
+    var frontMeasured = !!measure(sides.front);
+    crit.forEach(function(co){
+      var li = el('li'); li.appendChild(el('strong', null, co.name));
+      var b = bestTier(co);
+      if (!frontMeasured) li.appendChild(pill('none', 'Measure the front'));
+      else if (b.idx < 0) li.appendChild(pill('fail', 'Below listed grades'));
+      else li.appendChild(pill(b.partial ? 'warn' : 'pass', 'Up to ' + co.tiers[b.idx].g + (b.partial ? ', front only' : '')));
+      vl.appendChild(li);
+    });
+
+    var cards = $('cards'); cards.textContent = '';
+    crit.forEach(function(co){
+      var card = el('div', 'panel card'), head = el('div', 'head');
+      head.appendChild(el('h3', null, co.name)); head.appendChild(pill(CONF[co.conf][1], CONF[co.conf][0]));
+      card.appendChild(head); card.appendChild(el('p', 'cnote', co.note));
+      var tb = el('table'), thead = el('thead'), hr = el('tr');
+      ['Grade','Front','Back','Centring'].forEach(function(h){ hr.appendChild(el('th', null, h)); });
+      thead.appendChild(hr); tb.appendChild(thead);
+      var body = el('tbody'), best = bestTier(co);
+      co.tiers.forEach(function(tier, i){
+        var e = evalTier(tier), tr = el('tr', i === best.idx ? 'best' : '');
+        tr.appendChild(el('td', null, tier.g));
+        tr.appendChild(el('td', 'num', limText(tier.f, tier.strict)));
+        tr.appendChild(el('td', 'num', tier.b == null ? 'none' : limText(tier.b)));
+        var td = el('td');
+        if (e.status === 'nofront') td.appendChild(pill('none', 'Not measured'));
+        else if (e.status === 'fail') td.appendChild(pill('fail', 'Fails'));
+        else if (e.status === 'passFront') td.appendChild(pill('warn', 'Front passes'));
+        else td.appendChild(pill('pass', 'Passes'));
+        tr.appendChild(td); body.appendChild(tr);
+      });
+      tb.appendChild(body); card.appendChild(tb); cards.appendChild(card);
+    });
+
+    var s = cur(), bn = $('banner');
+    if (s.state === 'photo' && !s.touched) { bn.hidden = false; bn.textContent = 'The guides are at their starting positions. Drag them onto your card to start measuring.'; }
+    else if (s.state === 'empty') { bn.hidden = false; bn.textContent = 'No ' + side + ' photo yet. Results use whichever side you have measured.'; }
+    else if (s.state === 'sample') { bn.hidden = false; bn.textContent = 'This is a sample card drawn by this page. Upload your own photo to measure a real card.'; }
+    else bn.hidden = true;
+  }
+
+  function buildTarget(){
+    var sel2 = $('target'); sel2.textContent = '';
+    crit.forEach(function(co){
+      co.tiers.forEach(function(t, i){
+        var o = el('option', null, co.name + ' ' + t.g); o.value = co.id + ':' + i; sel2.appendChild(o);
+      });
+    });
+    sel2.value = 'psa:0';
+  }
+  $('target').addEventListener('change', function(){ draw(); renderPanels(); });
+
+  function buildEditor(){
+    var box = $('edit'); box.textContent = '';
+    crit.forEach(function(co){
+      var fs = el('fieldset'); fs.appendChild(el('legend', null, co.name));
+      co.tiers.forEach(function(t, i){
+        var row = el('div', 'row'); row.appendChild(el('span', null, t.g));
+        ['f','b'].forEach(function(key){
+          var d = el('div'), lab = el('label', null, key === 'f' ? 'Front limit' : 'Back limit');
+          var inp = el('input'); inp.type = 'number'; inp.min = '50'; inp.max = '100'; inp.step = '1';
+          inp.id = 'c-' + co.id + '-' + i + '-' + key; lab.htmlFor = inp.id;
+          inp.value = t[key] == null ? '' : t[key];
+          if (key === 'b') inp.placeholder = 'none';
+          inp.addEventListener('input', function(){
+            var v = parseFloat(inp.value);
+            if (key === 'f') { if (isNaN(v) || v < 50 || v > 100) return; t.f = v; }
+            else { t.b = (isNaN(v) || v < 50 || v > 100) ? null : v; }
+            saveCrit(); draw(); renderPanels();
+          });
+          d.appendChild(lab); d.appendChild(inp); row.appendChild(d);
+        });
+        fs.appendChild(row);
+      });
+      box.appendChild(fs);
+    });
+  }
+  $('reset-crit').addEventListener('click', function(){
+    crit = clone(DEFAULTS); saveCrit(); buildEditor(); draw(); renderPanels();
+  });
+
+  window.addEventListener('resize', fit);
+  if (window.ResizeObserver) new ResizeObserver(function(){ fit(); }).observe(well);
+
+  buildTarget(); buildEditor(); syncSide(); fit(); renderPanels();
+})();
+</script>
+</body>
+</html>
