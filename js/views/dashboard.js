@@ -1,0 +1,154 @@
+import { el, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js';
+import { getHoldings, hasSample, removeSample } from '../store.js';
+import { portfolioSeries, priceSeries, source, DAYS } from '../prices.js';
+import { mountChart } from '../charts.js';
+import { cardArt } from '../cardart.js';
+
+const RANGES = [
+  { id: '1M', days: 30, name: 'month' },
+  { id: '3M', days: 90, name: '3 months' },
+  { id: '6M', days: 180, name: '6 months' },
+  { id: '1Y', days: 365, name: 'year' }
+];
+
+export default function dashboard(root) {
+  let range = '1Y';
+  let asTable = false;
+  let chart = null;
+  const wrap = el('div');
+  root.append(wrap);
+
+  function render() {
+    if (chart) { chart.destroy(); chart = null; }
+    wrap.textContent = '';
+    const holdings = getHoldings();
+
+    wrap.append(el('div', { class: 'page-head' },
+      el('div', null, el('h1', { text: 'Dashboard' }),
+        el('p', { class: 'sub', text: 'Everything you hold, valued at today’s prices.' }))));
+
+    if (hasSample()) {
+      wrap.append(el('div', { class: 'banner' },
+        el('span', { text: 'You are looking at sample cards with made-up prices. Add your own in Portfolio.' }),
+        el('button', { type: 'button', text: 'Remove sample cards', onclick: () => { removeSample(); render(); } })));
+    }
+
+    if (!holdings.length) {
+      wrap.append(el('div', { class: 'empty' },
+        el('strong', { text: 'No cards yet' }),
+        el('span', { text: 'Add a card in Portfolio to see its value and a chart of your collection here.' }),
+        el('a', { class: 'btn primary', href: '#/portfolio', text: 'Go to Portfolio' })));
+      return;
+    }
+
+    const full = portfolioSeries(holdings, DAYS);
+    const now = full[full.length - 1];
+    const gain = now.value - now.cost;
+    const qty = holdings.reduce((a, h) => a + h.qty, 0);
+
+    let rawV = 0, gradedV = 0, rawN = 0, gradedN = 0;
+    holdings.forEach((h) => {
+      const v = h.qty * priceSeries(h)[0];
+      if (h.kind === 'graded') { gradedV += v; gradedN += h.qty; } else { rawV += v; rawN += h.qty; }
+    });
+
+    wrap.append(
+      el('section', { class: 'hero', 'aria-label': 'Portfolio value' },
+        el('span', { class: 'lbl', text: 'Market value' }),
+        el('p', { class: 'hero-figure', text: gbp(now.value) }),
+        el('span', null, deltaEl(gain, now.cost ? gain / now.cost : null), el('span', { class: 'muted', text: ' compared with what you paid' }))),
+      el('div', { class: 'stat-tiles' },
+        stat('Amount paid', gbp(now.cost)),
+        stat('Cards held', String(qty), holdings.length + ' different cards'),
+        stat('Graded share', gradedV + rawV ? Math.round((gradedV / (gradedV + rawV)) * 100) + '%' : '0%', gradedN + ' graded, ' + rawN + ' raw')));
+
+    // range filter: one row above everything it scopes
+    const rangeSeg = el('div', { class: 'seg', role: 'group', 'aria-label': 'Time range' },
+      RANGES.map((r) => el('button', {
+        type: 'button', 'aria-pressed': String(r.id === range), text: r.id,
+        onclick: () => { range = r.id; render(); }
+      })));
+    wrap.append(el('div', { class: 'rangebar' }, el('span', { class: 'lbl', text: 'Show the last' }), rangeSeg));
+
+    const def = RANGES.find((r) => r.id === range);
+    const rows = full.slice(full.length - 1 - def.days);
+
+    // chart card
+    const chartHost = el('div');
+    const chartCard = el('section', { class: 'panel', 'aria-labelledby': 'chart-h' },
+      el('div', { class: 'chart-head' },
+        el('div', null, el('h2', { id: 'chart-h', text: 'Portfolio value over time' }),
+          el('p', { text: source.name + ' in pounds. Selling fees and postage are not deducted.' })),
+        el('button', {
+          type: 'button', class: 'quiet', 'aria-pressed': String(asTable), text: asTable ? 'Show chart' : 'Show as table',
+          onclick: () => { asTable = !asTable; render(); }
+        })),
+      asTable ? tableView(rows) : chartHost,
+      asTable ? null : el('div', { class: 'legend' },
+        el('span', null, el('span', { class: 'k', style: 'border-color:var(--series-1)' }), 'Market value'),
+        el('span', null, el('span', { class: 'k', style: 'border-color:var(--context)' }), 'Amount paid')));
+
+    // side column
+    const total = rawV + gradedV;
+    const rawShare = total ? (rawV / total) * 100 : 0;
+    const alloc = el('section', { class: 'panel', 'aria-labelledby': 'alloc-h' },
+      el('h2', { id: 'alloc-h', text: 'Raw and graded' }),
+      el('div', { class: 'segbar', role: 'img', 'aria-label': 'Raw ' + Math.round(rawShare) + ' percent, graded ' + Math.round(100 - rawShare) + ' percent' },
+        rawV > 0 ? el('span', { style: 'flex:' + rawV + ';background:var(--series-1)' }) : null,
+        gradedV > 0 ? el('span', { style: 'flex:' + gradedV + ';background:var(--series-2)' }) : null),
+      el('div', { class: 'alloc' },
+        allocRow('var(--series-1)', 'Raw cards', rawN, rawV, rawShare),
+        allocRow('var(--series-2)', 'Graded cards', gradedN, gradedV, 100 - rawShare)));
+
+    const movers = holdings.map((h) => {
+      const sr = priceSeries(h);
+      const start = Math.min(def.days, h.paidDaysAgo);
+      const p0 = sr[start], p1 = sr[0];
+      return { h, change: (p1 - p0) * h.qty, frac: p0 ? p1 / p0 - 1 : 0 };
+    }).sort((a, b) => Math.abs(b.change) - Math.abs(a.change)).slice(0, 5);
+
+    const moversCard = el('section', { class: 'panel', 'aria-labelledby': 'mv-h' },
+      el('h2', { id: 'mv-h', text: 'Biggest moves in the last ' + def.name }),
+      el('ul', { class: 'movers' }, movers.map((m) => el('li', null,
+        el('span', { class: 'thumb' }, cardArt(m.h.id + m.h.name)),
+        el('span', { style: 'min-width:0' }, el('span', { class: 'nm', text: m.h.name }), el('span', { class: 'vr', text: variantLabel(m.h) })),
+        deltaEl(m.change, m.frac, true)))));
+
+    wrap.append(el('div', { class: 'dash-grid' }, chartCard, el('div', { class: 'stack' }, alloc, moversCard)));
+
+    if (!asTable) {
+      chart = mountChart(chartHost, {
+        rows,
+        label: 'Line chart of portfolio market value against amount paid, last ' + def.name + '. Use the arrow keys to read each day.',
+        keys: [
+          { key: 'cost', name: 'Amount paid', color: 'var(--context)', step: true },
+          { key: 'value', name: 'Market value', color: 'var(--series-1)', area: true }
+        ]
+      });
+    }
+  }
+
+  function stat(label, value, sub) {
+    return el('div', { class: 'stat' }, el('span', { class: 'lbl', text: label }), el('span', { class: 'val', text: value }),
+      sub ? el('span', { class: 'lbl', text: sub }) : null);
+  }
+  function allocRow(color, label, count, value, share) {
+    return el('div', { class: 'row' },
+      el('span', { style: 'display:flex;align-items:center;gap:8px' }, el('span', { class: 'sw', style: 'background:' + color }),
+        el('span', null, label, el('span', { class: 'sub', text: count + (count === 1 ? ' card' : ' cards') }))),
+      el('span', { style: 'text-align:right' }, el('strong', { text: gbp0(value) }), el('span', { class: 'sub', text: Math.round(share) + '%' })));
+  }
+  function tableView(rows) {
+    const step = Math.max(1, Math.round(rows.length / 12));
+    const picks = rows.filter((r, i) => i % step === 0 || i === rows.length - 1);
+    return el('div', { class: 'tablewrap' }, el('table', null,
+      el('thead', null, el('tr', null, el('th', { text: 'Date' }), el('th', { class: 'num', text: 'Market value' }),
+        el('th', { class: 'num', text: 'Amount paid' }), el('th', { class: 'num', text: 'Gain' }))),
+      el('tbody', null, picks.map((r) => el('tr', null,
+        el('td', { text: shortDate(r.t) }), el('td', { class: 'num', text: gbp(r.value) }),
+        el('td', { class: 'num', text: gbp(r.cost) }), el('td', { class: 'num', text: gbp(r.value - r.cost) }))))));
+  }
+
+  render();
+  return () => { if (chart) chart.destroy(); };
+}

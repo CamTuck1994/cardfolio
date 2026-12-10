@@ -1,0 +1,46 @@
+import { initTheme } from './theme.js';
+import { APP_NAME } from './config.js';
+import dashboard from './views/dashboard.js';
+import portfolio from './views/portfolio.js';
+import scan from './views/scan.js';
+import grade from './views/grade.js';
+import settings from './views/settings.js';
+
+initTheme();
+
+const routes = {
+  dashboard: { view: dashboard, title: 'Dashboard' },
+  portfolio: { view: portfolio, title: 'Portfolio' },
+  scan: { view: scan, title: 'Scan a card' },
+  grade: { view: grade, title: 'Grade estimate' },
+  settings: { view: settings, title: 'Settings' }
+};
+
+const outlet = document.getElementById('view');
+let cleanup = null;
+
+function route() {
+  const name = (location.hash.replace(/^#\/?/, '') || 'dashboard').split('?')[0];
+  const r = routes[name] || routes.dashboard;
+  const key = routes[name] ? name : 'dashboard';
+  if (cleanup) { cleanup(); cleanup = null; }
+  outlet.textContent = '';
+  try {
+    const out = r.view(outlet);
+    cleanup = typeof out === 'function' ? out : null;
+  } catch (err) {
+    console.error(err);
+    const p = document.createElement('p');
+    p.textContent = 'This page failed to load. Reload the page, and if it happens again, tell the developer which page it was.';
+    outlet.append(p);
+  }
+  document.title = r.title + ' – ' + APP_NAME;
+  document.querySelectorAll('.nav a.link').forEach((a) => {
+    if (a.getAttribute('href') === '#/' + key) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener('hashchange', route);
+route();

@@ -1,34 +1,24 @@
-# Centring checker
+# Cardfolio (working name)
 
-**Live demo: https://camtuck1994.github.io/centring-checker/**
+A trading card app: track a collection's value, estimate market prices, and check whether a card's centring fits each grading company's published limits.
 
-A browser tool for measuring the centring of trading cards and checking it against grading company limits.
+**Live demo:** https://camtuck1994.github.io/centring-checker/
 
-## What it does
+## What works now
+- **Dashboard** – collection value, amount paid, raw vs graded split, a value chart with 1M/3M/6M/1Y ranges and a table view.
+- **Portfolio** – raw cards grouped by condition, graded cards grouped by grader and grade. Add, view and remove cards.
+- **Grade** – centring checker with draggable guides, green/red per grader (PSA, BGS, CGC, SGC, TAG, ACE), editable criteria.
+- **Settings** – theme, CSV export, remove sample data, delete everything.
 
-- Upload a front and back photo of a card, or use the built-in sample cards.
-- Drag guides onto the card's outer edges and its printed border.
-- See left/right and top/bottom ratios for both sides.
-- Guides turn green where centring is within the chosen grade (for example PSA 10) and red where it is not.
-- See what centring allows at PSA, BGS, CGC, SGC, TAG and ACE.
+## Not built yet
+- **Scan** – photo recognition and pricing.
+- **Live prices** – prices are made-up sample data. All price access goes through `js/prices.js`, so a real source can be swapped in.
+- **Card search with official images**, accounts/sign-up, UK-only filtering.
 
-Photos stay in your browser. Nothing is uploaded.
+## Notes
+- No build step: static HTML, CSS and ES modules. Data is stored in your browser (localStorage); photos never leave it.
+- Grading criteria come from third-party sources that disagree; check the links on the Grade page and edit values as needed.
+- Not affiliated with any grading company or card publisher. "Cardfolio" is a working name and needs checking before launch.
 
-## How to use it
-
-Open `index.html` in a browser, or use the hosted version on GitHub Pages.
-
-## Known limitations
-
-- Guides are placed by hand. There is no automatic edge detection yet.
-- Angled photos distort the ratios. Shoot straight on from above.
-- Only centring is assessed. Corners, edges and surface are not, so a pass is not a grade prediction.
-- The grading criteria come from third-party guides, and they disagree in places (ACE and CGC especially). Check each grader's own published standards. Every figure can be edited in the tool.
-
-## Status
-
-Version 1. Built with AI assistance as a learning project. Next steps: a test plan with automated Playwright tests, then a portfolio dashboard.
-
-## Not affiliated
-
-This project is not affiliated with or endorsed by any grading company. Company names are used only to describe compatibility.
+## Run locally
+`python3 -m http.server 8123` then open http://localhost:8123
