@@ -19,6 +19,7 @@ test('the readout shows front and back ratios that add up to 100', async ({ page
 
 test('dragging a guide changes the measurement', async ({ page, isMobile }) => {
   test.skip(isMobile, 'mouse drag; touch is covered by the keyboard test');
+  await page.locator('#side-front').click();
   const before = await page.locator('#readout').innerText();
   const box = await page.locator('#stage').boundingBox();
   // Left printed-border guide sits near the left edge of the sample card.
@@ -57,7 +58,10 @@ test('choosing a different grader updates the limits line', async ({ page }) => 
   expect(await page.locator('#limits').innerText()).not.toBe(first);
 });
 
-test('Front and Back switch the photo being measured', async ({ page }) => {
+test('the tool opens on the back, and Front and Back switch the photo being measured', async ({ page }) => {
+  await expect(page.locator('#side-back')).toHaveAttribute('aria-pressed', 'true');
+  await page.locator('#side-front').click();
+  await expect(page.locator('#side-front')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('#side-back').click();
   await expect(page.locator('#side-back')).toHaveAttribute('aria-pressed', 'true');
   await expect(page.locator('#side-front')).toHaveAttribute('aria-pressed', 'false');

@@ -12,13 +12,13 @@ const TEMPLATE = `
       <h2 id="stage-h" class="sr">Measure a card</h2>
       <div class="gtoolbar">
         <div class="seg" role="group" aria-label="Card side">
-          <button type="button" id="side-front" aria-pressed="true">Front</button>
-          <button type="button" id="side-back" aria-pressed="false">Back</button>
+          <button type="button" id="side-front" aria-pressed="false">Front</button>
+          <button type="button" id="side-back" aria-pressed="true">Back</button>
         </div>
         <input class="sr" type="file" id="up-front" accept="image/*">
-        <label class="btn primary" for="up-front">Upload front photo</label>
+        <label class="btn" id="lbl-front" for="up-front">Upload front photo</label>
         <input class="sr" type="file" id="up-back" accept="image/*">
-        <label class="btn" for="up-back">Upload back photo</label>
+        <label class="btn primary" id="lbl-back" for="up-back">Upload back photo</label>
         <button type="button" id="reset-guides">Reset guides</button>
         <button type="button" id="use-samples">Use sample cards</button>
       </div>
@@ -145,13 +145,26 @@ export default function grade(root) {
       c.fillStyle = '#FFFFFF'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
       c.fillText('Sample card drawn by this page', 406, 952);
     } else {
-      const bgc = c.createLinearGradient(40, 50, 760, 1050); bgc.addColorStop(0, '#2447B8'); bgc.addColorStop(1, '#16307F');
+      // An original card back: violet body, gold diamond lattice, diamond emblem. Not any real card's back.
+      const bgc = c.createLinearGradient(40, 50, 760, 1050); bgc.addColorStop(0, '#4B34B0'); bgc.addColorStop(1, '#2A1B73');
       rr(c, 40, 50, 720, 1000, 28); c.fillStyle = bgc; c.fill();
-      c.fillStyle = '#0F2260'; c.fillRect(76, 100, 640, 880);
-      c.strokeStyle = '#9DB2FF'; c.lineWidth = 3; c.strokeRect(76, 100, 640, 880);
-      for (let i = 1; i <= 6; i++) { c.beginPath(); c.arc(396, 540, i * 52, 0, Math.PI * 2); c.strokeStyle = 'rgba(190,205,255,' + (0.9 - i * 0.1) + ')'; c.lineWidth = 4; c.stroke(); }
-      c.fillStyle = '#C9D5FF'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
-      c.fillText('Sample back', 396, 940);
+      c.fillStyle = '#21155E'; c.fillRect(76, 100, 640, 880);
+      c.save(); c.beginPath(); c.rect(76, 100, 640, 880); c.clip();
+      c.strokeStyle = 'rgba(226,182,89,.38)'; c.lineWidth = 3;
+      for (let k = -1100; k < 1400; k += 80) {
+        c.beginPath(); c.moveTo(76 + k, 100); c.lineTo(76 + k + 880, 980); c.stroke();
+        c.beginPath(); c.moveTo(76 + k + 880, 100); c.lineTo(76 + k, 980); c.stroke();
+      }
+      c.restore();
+      c.strokeStyle = '#E2B659'; c.lineWidth = 4; c.strokeRect(76, 100, 640, 880);
+      for (let i = 1; i <= 4; i++) {
+        const r = 40 + i * 52;
+        c.beginPath(); c.moveTo(396, 540 - r); c.lineTo(396 + r * 0.72, 540); c.lineTo(396, 540 + r); c.lineTo(396 - r * 0.72, 540); c.closePath();
+        c.fillStyle = i % 2 ? '#21155E' : '#3A2A94'; c.fill(); c.strokeStyle = '#E2B659'; c.lineWidth = 3; c.stroke();
+      }
+      c.fillStyle = '#E2B659'; c.beginPath(); c.arc(396, 540, 16, 0, Math.PI * 2); c.fill();
+      c.fillStyle = '#F4E3B5'; c.font = '600 26px sans-serif'; c.textAlign = 'center';
+      c.fillText('Sample back, drawn by this page', 396, 940);
     }
     return cv;
   }
@@ -165,7 +178,7 @@ export default function grade(root) {
   const emptySide = () => ({ state: 'empty', touched: false, src: null, w: 720, h: 1000, g: defaultGuides() });
 
   let sides = { front: sampleSide('front'), back: sampleSide('back') };
-  let side = 'front', sel = 'iL', drag = null;
+  let side = 'back', sel = 'iL', drag = null;
   let cssW = 0, cssH = 0, dpr = 1;
   const canvas = $('stage'), well = $('well'), loupe = $('loupe');
   const cur = () => sides[side];
@@ -367,6 +380,8 @@ export default function grade(root) {
   function syncSide() {
     $('side-front').setAttribute('aria-pressed', String(side === 'front'));
     $('side-back').setAttribute('aria-pressed', String(side === 'back'));
+    $('lbl-front').classList.toggle('primary', side === 'front');
+    $('lbl-back').classList.toggle('primary', side === 'back');
     $('selname').textContent = 'Selected: ' + LABEL[sel] + '.';
   }
   $('side-front').addEventListener('click', () => { side = 'front'; syncSide(); fit(); renderPanels(); });
