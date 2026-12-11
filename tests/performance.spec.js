@@ -27,7 +27,7 @@ test.describe('catalogue data health', () => {
   for (const f of files) {
     test(`${f} is well formed, a sensible size and has pictures`, () => {
       const size = fs.statSync(path.join(CAT, f)).size;
-      expect(size, 'file size').toBeLessThan(6 * 1024 * 1024);
+      expect(size, 'file size').toBeLessThan(8 * 1024 * 1024);
       const d = JSON.parse(fs.readFileSync(path.join(CAT, f), 'utf8'));
       expect(Array.isArray(d.groups) && Array.isArray(d.items)).toBe(true);
       expect(d.items.length).toBeGreaterThanOrEqual(MIN[f] || 50);
@@ -103,6 +103,30 @@ test.describe('app performance budgets', () => {
     });
     expect(r.indexMs, 'building the index').toBeLessThan(2500);
     expect(r.matchMs, '400 matches').toBeLessThan(3000);
+  });
+
+  test('Magic and Yu-Gi-Oh! (the biggest catalogues) index quickly and match the right card', async ({ page }) => {
+    await real(page);
+    await page.goto('/#/settings');
+    const r = await page.evaluate(async () => {
+      const c = await import('/js/catalog.js');
+      const out = {};
+      for (const [slug, h] of [['mtg', { name: 'Reap and Sow', set: '', number: '81', kind: 'raw', game: 'mtg' }], ['yugioh', { name: 'Naturia Rosewhip', set: '', number: 'HA02-EN041', kind: 'raw', game: 'yugioh' }]]) {
+        const data = await (await fetch('/data/catalog/' + slug + '.json')).json();
+        const t = performance.now();
+        const idx = c.indexCatalog(data);
+        const indexMs = performance.now() - t;
+        const m = c.matchItem(h, idx);
+        const t2 = performance.now();
+        for (let i = 0; i < 200; i++) c.matchItem({ ...h, name: 'Nothing Like It ' + i }, idx);
+        out[slug] = { indexMs, matchMs: performance.now() - t2, found: m && m.name, items: data.items.length };
+      }
+      return out;
+    });
+    expect(r.mtg.found).toBe('Reap and Sow');
+    expect(r.yugioh.found).toBe('Naturia Rosewhip');
+    expect(r.mtg.items).toBeGreaterThan(50000);
+    for (const k of ['mtg', 'yugioh']) { expect(r[k].indexMs, k + ' index').toBeLessThan(4000); expect(r[k].matchMs, k + ' 200 misses').toBeLessThan(3000); }
   });
 
   test('importing 400 cards stays responsive and the page keeps working', async ({ page }) => {

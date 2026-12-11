@@ -35,7 +35,7 @@ Grading criteria come from third-party sources that disagree. Check the links on
 Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-202 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+238 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
 - every page loads with no console errors and nothing scrolls sideways
 - charts, tooltips, time ranges and the table view
 - adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
@@ -70,3 +70,10 @@ Each run on `main` is saved to `qa/data/runs.json` by the workflow. To record a 
 `scripts/build-catalog.js` copies names, numbers and picture ids from TCGCSV (a free copy of TCGplayer's catalogue) into `data/catalog/`.
 It runs weekly in GitHub Actions (`.github/workflows/catalog.yml`), checks its own output, and only saves data that passes. The app never calls TCGCSV itself.
 See `PROJECT.md` for the full project brief.
+
+
+## Test management site (`/qa/`)
+
+Recorded automatically by CI after every push. Pages: **Overview** (release gate, trends), **Runs**, **Test library** (filter by area, type, device, status), **Requirements** (what the app must do and which tests prove it, edit `qa/requirements.json`), **Compare** (what broke, was fixed, is new or got slower between two runs) and **Release report** (printable, with CSV download and a sign-off block).
+
+The release gate says "Ready to release" only when: no failing tests, no flaky tests, performance budgets pass, every requirement is covered and passing, 5% or fewer tests are skipped, and the run came from CI. Run history is stored compactly in `qa/data/runs.json` (format v2).

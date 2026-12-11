@@ -1,0 +1,97 @@
+[
+ {
+  "id": "REQ-01",
+  "title": "The dashboard shows my portfolio value, a chart and the biggest movers",
+  "priority": "P1",
+  "files": [
+   "dashboard.spec.js",
+   "smoke.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-02",
+  "title": "I can add, view, filter and remove cards and sealed products",
+  "priority": "P1",
+  "files": [
+   "portfolio.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-03",
+  "title": "Cards show a live market price, adjusted for condition, and I can override it",
+  "priority": "P1",
+  "files": [
+   "prices.spec.js",
+   "catalogprices.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-04",
+  "title": "Every card and product shows the correct picture",
+  "priority": "P1",
+  "files": [
+   "autoimage.spec.js",
+   "catalog.spec.js",
+   "cards.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-05",
+  "title": "I can estimate a card's grade and check its centring",
+  "priority": "P1",
+  "files": [
+   "grade.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-06",
+  "title": "I can import my portfolio from another tracker (CSV)",
+  "priority": "P1",
+  "files": [
+   "import.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-07",
+  "title": "Settings, price source and data export work",
+  "priority": "P2",
+  "files": [
+   "settings.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-08",
+  "title": "The layered visual design works on desktop and phone",
+  "priority": "P2",
+  "files": [
+   "layers.spec.js"
+  ]
+ },
+ {
+  "id": "REQ-09",
+  "title": "The app stays fast and stable as portfolios and data grow",
+  "priority": "P1",
+  "files": [
+   "performance.spec.js"
+  ],
+  "not_title_match": "is well formed|core files|whole catalogue"
+ },
+ {
+  "id": "REQ-10",
+  "title": "The card catalogue data is complete, well formed and not oversized",
+  "priority": "P1",
+  "files": [
+   "performance.spec.js"
+  ],
+  "title_match": "is well formed|core files|whole catalogue"
+ },
+ {
+  "id": "REQ-11",
+  "title": "A wrong match can be corrected and the correction is remembered",
+  "priority": "P2",
+  "files": [
+   "catalogprices.spec.js"
+  ],
+  "title_match": "Wrong card"
+ }
+]
