@@ -95,3 +95,22 @@ export async function findProduct(h) {
   }
   return null;
 }
+
+// Free-text search across the categories that fit a holding, for the "Wrong card?" picker. Needs every word to appear.
+export async function searchCatalog(h, text, limit = 12) {
+  const words = String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+  if (!words.length) return [];
+  const out = [];
+  for (const slug of slugsFor(h)) {
+    let idx;
+    try { idx = await load(slug); } catch (e) { continue; }
+    for (const c of idx.all) {
+      const hay = (c.name + ' ' + c.group + ' ' + c.num).toLowerCase();
+      if (words.every((w) => hay.includes(w))) { out.push({ id: c.id, slug, name: c.name, group: c.group, num: c.num }); if (out.length >= 60) break; }
+    }
+  }
+  const sealed = h.kind === 'sealed';
+  // Cards first when the item is a card, products first when it is sealed; shorter names (closer to the search) first.
+  out.sort((a, b) => (sealed ? !a.num - !b.num : !!a.num - !!b.num) * -1 || a.name.length - b.name.length);
+  return out.slice(0, limit);
+}

@@ -5,7 +5,8 @@ import { priceSeries, DAYS, usesLive, conditionFactor } from '../prices.js';
 import { refreshPrices } from '../livePrices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
-import { fillImages } from '../autoimage.js';
+import { fillImages, cleanName } from '../autoimage.js';
+import { searchCatalog, tcgpUrls } from '../catalog.js';
 import { photoUrl, setPhoto, removePhoto } from '../photos.js';
 import { searchCards, getCard } from '../cards.js';
 
@@ -158,6 +159,7 @@ export default function portfolio(root) {
             fact('Quantity', String(h.qty)), fact('Paid each', gbp(h.paid)), fact('Market each', gbp(unit(h))),
             fact('Value', gbp(value(h))), el('div', null, el('span', { class: 'l', text: 'Gain or loss' }), deltaEl(g, cost(h) ? g / cost(h) : null))))),
       liveNote(h, () => { d.close(); render(); detail(h.id); }),
+      h.sample ? null : fixPicker(h, () => { d.close(); refreshAfter(); detail(h.id); }),
       el('div', null, el('h3', { text: 'Price over the last year' }),
         h.sample ? null : el('p', { class: 'muted small', text: usesLive(h) ? 'History is built from the prices this app has recorded since you added the card, so it grows over time.' : 'This card holds at the price you entered.' }),
         host),
@@ -172,6 +174,26 @@ export default function portfolio(root) {
     const rows = [];
     for (let i = DAYS; i >= 0; i--) rows.push({ t: new Date(today.getTime() - i * 86400000), price: sr[i] });
     chart = mountChart(host, { rows, height: 200, label: 'Line chart of the price of ' + h.name + ' over the last year', keys: [{ key: 'price', name: 'Price', color: 'var(--series-1)', area: true }] });
+  }
+  // "Wrong card?": search the catalogue and pin the right card or product. The choice is remembered and never overwritten.
+  function fixPicker(h, again) {
+    const box = el('div', { class: 'stack', hidden: true });
+    const input = el('input', { type: 'search', id: 'fix-q', 'aria-label': 'Search for the right card or product', autocomplete: 'off', value: cleanName(h.name) });
+    const list = el('div', { class: 'stack', 'aria-live': 'polite' });
+    const search = async () => {
+      list.replaceChildren(el('p', { class: 'muted small', text: 'Searching…' }));
+      let res = [];
+      try { res = await searchCatalog(h, input.value); } catch (e) { /* offline */ }
+      if (!res.length) { list.replaceChildren(el('p', { class: 'muted small', text: 'Nothing found. Try fewer words, such as just the name.' })); return; }
+      list.replaceChildren(...res.map((r) => el('button', { type: 'button', class: 'pick', 'data-id': String(r.id), onclick: () => {
+        updateHolding(h.id, { tcgp: r.id, tcgpSlug: r.slug, tcgpTried: true, img: undefined, dbId: undefined, imgTried: true, live: undefined, pinned: true, name: r.name.replace(/\s+-\s+[\w/-]*\d[\w/-]*$/, ''), set: r.group, number: r.num || h.number });
+        again();
+      } }, el('img', { src: tcgpUrls(r.id)[1], alt: '', width: 40, loading: 'lazy' }), el('span', null, el('strong', { text: r.name }), el('span', { class: 'sub', text: r.group + (r.num ? ', #' + r.num : '') })))));
+    };
+    input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); search(); } });
+    box.append(el('div', { style: 'display:flex;gap:8px' }, input, el('button', { type: 'button', class: 'btn', text: 'Search', onclick: search })), list);
+    const open = el('button', { type: 'button', class: 'quiet', text: h.pinned ? 'Wrong card? Choose again' : 'Wrong card?', onclick: () => { box.hidden = !box.hidden; if (!box.hidden && !list.children.length) search(); } });
+    return el('div', { class: 'stack' }, open, box);
   }
   function liveNote(h, again) {
     if (h.sample) return null;

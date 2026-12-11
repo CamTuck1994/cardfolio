@@ -83,3 +83,30 @@ test('the price file is downloaded once however many cards use it', async ({ pag
   await expect(price(page, 'Charizard')).toHaveText('£80.00');
   expect(n).toBe(1);
 });
+
+test('"Wrong card?" lets you pick the right product, which is remembered and priced', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, H + 'Squirtle (JP),Pokemon 151,170/165,Holofoil,Near Mint,1,5,1');
+  await expect(price(page, 'Squirtle')).toHaveText('£20.00');
+  await page.locator('.ctile', { hasText: 'Squirtle' }).click();
+  await page.getByRole('button', { name: 'Wrong card?' }).click();
+  await page.locator('#fix-q').fill('charizard');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await page.locator('.pick[data-id="1004"]').click();
+  await expect(page.getByRole('dialog')).toContainText('Charizard ex');
+  await expect(page.getByRole('dialog')).toContainText('Choose again');
+  await page.keyboard.press('Escape');
+  await expect(price(page, 'Charizard')).toHaveText('£80.00');
+  const st = await page.evaluate(() => JSON.parse(localStorage.getItem('cardfolio.v1')).holdings.find((h) => h.tcgp === 1004));
+  expect(st.pinned).toBe(true);
+});
+
+test('"Wrong card?" says so when nothing matches', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, H + 'Squirtle (JP),Pokemon 151,170/165,Holofoil,Near Mint,1,5,1');
+  await page.locator('.ctile', { hasText: 'Squirtle' }).click();
+  await page.getByRole('button', { name: 'Wrong card?' }).click();
+  await page.locator('#fix-q').fill('zzzzqqq');
+  await page.getByRole('button', { name: 'Search' }).click();
+  await expect(page.getByRole('dialog')).toContainText('Nothing found');
+});
