@@ -35,7 +35,7 @@ Grading criteria come from third-party sources that disagree. Check the links on
 Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-294 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+304 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
 - every page loads with no console errors and nothing scrolls sideways
 - charts, tooltips, time ranges and the table view
 - adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
@@ -77,3 +77,7 @@ See `PROJECT.md` for the full project brief.
 Recorded automatically by CI after every push. Pages: **Overview** (release gate, trends), **Runs**, **Test library** (filter by area, type, device, status), **Requirements** (what the app must do and which tests prove it, edit `qa/requirements.json`), **Compare** (what broke, was fixed, is new or got slower between two runs) and **Release report** (printable, with CSV download and a sign-off block).
 
 The release gate says "Ready to release" only when: no failing tests, no flaky tests, performance budgets pass, every requirement is covered and passing, 5% or fewer tests are skipped, and the run came from CI. Run history is stored compactly in `qa/data/runs.json` (format v2).
+
+## Installing and offline use
+
+Cardfolio is an installable web app (`manifest.webmanifest`, `icons/`, `sw.js`). The service worker asks the network first and keeps a copy of the app's own files, so you never see a mix of old and new files, and the app still opens offline with your portfolio and last prices. When you add a new file under `js/`, add it to `PRECACHE` in `sw.js` (a test fails if you forget).

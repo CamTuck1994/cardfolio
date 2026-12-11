@@ -5,6 +5,18 @@ import { refreshPrices, getStatus } from '../livePrices.js';
 import { conditionName, CONDITION_ORDER, gameLabel } from '../ui.js';
 import { getTheme, setTheme } from '../theme.js';
 
+// Installing the app. Chrome and Android offer a button; Safari on iPhone and iPad has to do it from the Share menu.
+function installRow() {
+  const standalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+  const btn = el('button', { type: 'button', id: 'install-btn', text: 'Install app', hidden: true, onclick: async () => { const e = window.__installPrompt; if (!e) return; e.prompt(); try { await e.userChoice; } catch (err) { /* ignore */ } window.__installPrompt = null; btn.hidden = true; } });
+  const show = () => { btn.hidden = !window.__installPrompt; };
+  show(); window.addEventListener('cardfolio-installable', show, { once: true });
+  return el('div', { class: 'row', id: 'install-row' },
+    el('div', null, el('strong', { text: 'Install on your device' }),
+      el('p', { text: standalone ? 'Cardfolio is installed on this device. Your portfolio and last prices work offline; live prices and new pictures need a connection.' : 'Add Cardfolio to your home screen so it opens like an app and works offline with your last prices. On iPhone or iPad, open this page in Safari, tap the Share button, then Add to Home Screen. On Android or desktop Chrome, use the button when it appears, or the browser menu.' })),
+    btn);
+}
+
 export default function settings(root) {
   const wrap = el('div');
   root.append(wrap);
@@ -42,6 +54,7 @@ export default function settings(root) {
           hasSample()
             ? el('button', { type: 'button', text: 'Remove sample cards', onclick: () => { removeSample(); render(); } })
             : el('button', { type: 'button', text: 'Add sample cards back', onclick: () => { restoreSample(); render(); } })),
+        installRow(),
         el('div', { class: 'row' },
           el('div', null, el('strong', { text: 'Your data' }), el('p', { text: 'Cards are saved in this browser only. Clearing browser data, or using another device, will not show them. Download a copy if you want a backup.' })),
           el('div', { style: 'display:flex;gap:10px;flex-wrap:wrap' }, el('button', { type: 'button', text: 'Download CSV', onclick: downloadCsv }), clearBtn)))),

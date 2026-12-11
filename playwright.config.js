@@ -9,7 +9,7 @@ module.exports = defineConfig({
     ['json', { outputFile: 'playwright-results.json' }],
     ...(process.env.CI ? [['html', { open: 'never' }]] : []),
   ],
-  use: { baseURL: 'http://localhost:8123/', trace: 'retain-on-failure' },
+  use: { baseURL: 'http://localhost:8123/', trace: 'retain-on-failure', serviceWorkers: 'block' },   // the offline tests turn this back on
   webServer: {
     command: 'python3 -m http.server 8123',
     url: 'http://localhost:8123/',

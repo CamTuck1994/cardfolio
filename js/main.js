@@ -53,3 +53,7 @@ function route() {
 // Wait briefly for saved scans to load so cards show them on first paint.
 window.addEventListener('hashchange', route);
 Promise.race([photosReady, new Promise((r) => setTimeout(r, 1500))]).then(route, route);
+
+// Offline use and installing. A failure here must never affect the app, so it is all optional.
+window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); window.__installPrompt = e; window.dispatchEvent(new Event('cardfolio-installable')); });
+if ('serviceWorker' in navigator) window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* not available here */ }); });
