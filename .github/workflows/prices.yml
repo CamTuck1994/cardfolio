@@ -1,0 +1,37 @@
+name: Update market prices
+on:
+  schedule:
+    - cron: '41 4 * * *'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Comma-separated slugs to build (blank = all)'
+        required: false
+permissions:
+  contents: write
+concurrency:
+  group: prices
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/build-prices.js
+        env:
+          ONLY: ${{ github.event.inputs.only }}
+      # Prices change every day, so they are saved to a separate "data" branch as ONE commit that is replaced each run.
+      # That keeps the main branch (and the repository size) free of daily churn. Only this branch is ever force-pushed.
+      - name: Save prices to the data branch
+        run: |
+          cd out
+          git init -q
+          git checkout -q -b data
+          git config user.name "github-actions"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "Prices $(date -u +%F)"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
