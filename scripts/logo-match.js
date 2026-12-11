@@ -8,9 +8,10 @@ const afterColon = (n) => (n.includes(':') ? n.slice(n.indexOf(':') + 1) : n);
 const codeOf = (n) => (n.includes(':') ? alnum(n.slice(0, n.indexOf(':'))) : '');
 
 // Pokemon: sets = [{ id, name, logo }] from TCGdex ("logo" has no file extension).
-function pokemon(group, sets) {
-  const code = codeOf(group.name), abbr = alnum(group.abbreviation), nm = cleanName(afterColon(group.name)), full = cleanName(group.name);
-  const byCode = sets.filter((s) => s.logo && (alnum(s.id) === code || (code && alnum(s.id) === code) || (abbr && alnum(s.id) === abbr)));
+function pokemon(group, sets, opts) {
+  const useCodes = !opts || opts.codes !== false;      // Japanese set codes are not the English ids, so they are only matched by name
+  const code = useCodes ? codeOf(group.name) : '', abbr = useCodes ? alnum(group.abbreviation) : '', nm = cleanName(afterColon(group.name)), full = cleanName(group.name);
+  const byCode = sets.filter((s) => s.logo && (code && alnum(s.id) === code || abbr && alnum(s.id) === abbr));
   if (byCode.length === 1) return { url: byCode[0].logo + '.png', mono: 0 };
   const byName = sets.filter((s) => s.logo && nm && (cleanName(s.name) === nm || cleanName(s.name) === full));
   if (byName.length === 1) return { url: byName[0].logo + '.png', mono: 0 };

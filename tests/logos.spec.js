@@ -9,6 +9,10 @@ test.describe('matching sets to logos (what the weekly job does)', () => {
     expect(match.pokemon({ name: 'SV2a: Pokemon Card 151' }, ja)).toEqual({ url: 'https://a/ja/sv2a/logo.png', mono: 0 });
     expect(match.pokemon({ name: 'SV01: Scarlet & Violet Base Set' }, en).url).toBe('https://a/sv01/logo.png');
   });
+  test('Japanese sets reuse the English logo only when the name matches, never by code', () => {
+    expect(match.pokemon({ name: 'SV2a: Pokemon Card 151' }, en, { codes: false }).url).toBe('https://a/151/logo.png');
+    expect(match.pokemon({ name: 'SV01: Scarlet & Violet Base Set' }, en, { codes: false })).toBeNull();
+  });
   test('a name matches once filler words are removed', () => {
     expect(match.pokemon({ name: 'SV: Scarlet & Violet 151' }, en)).toBeNull();            // "scarlet violet 151" is not "151": better no logo than a guess
     expect(match.pokemon({ name: 'Base Set' }, en).url).toBe('https://a/base1/logo.png');

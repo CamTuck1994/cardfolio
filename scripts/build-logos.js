@@ -20,12 +20,12 @@ const get = async (url) => { const r = await fetch(url, { headers: { 'User-Agent
     if (!cat) continue;
     const groups = (await get(`https://tcgcsv.com/tcgplayer/${cat.categoryId}/groups`)).results;
     const src = rule === 'pokemon'
-      ? await need(slug === 'pokemon' ? 'tcgdex-en' : 'tcgdex-ja', () => get('https://api.tcgdex.net/v2/' + (slug === 'pokemon' ? 'en' : 'ja') + '/sets'))
+      ? await need('tcgdex-en', () => get('https://api.tcgdex.net/v2/en/sets'))        // TCGdex has no Japanese logos, so Japanese sets reuse the English release's logo when the names match exactly
       : await need('scryfall', async () => (await get('https://api.scryfall.com/sets')).data);
     if (!src) continue;                                      // keep the previous logos for this game
     console.log(slug + ': source has ' + src.length + ' sets, ' + src.filter((x) => x.logo || x.icon_svg_uri).length + ' with a logo; example ' + JSON.stringify(src[src.length - 1]).slice(0, 200) + '; example group ' + JSON.stringify(groups[0]).slice(0, 200));
     const found = {};
-    for (const g of groups) { const m = match[rule](g, src); if (m) found[g.name] = [m.url, m.mono]; }
+    for (const g of groups) { const m = match[rule](g, src, { codes: slug !== 'pokemon-japan' }); if (m) found[g.name] = [m.url, m.mono]; }
     console.log(slug + ': ' + Object.keys(found).length + ' of ' + groups.length + ' sets have a logo');
     if (Object.keys(found).length) out[slug] = found;
   }
