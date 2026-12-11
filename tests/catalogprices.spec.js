@@ -1,0 +1,85 @@
+const { test, expect } = require('./helpers');
+const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==', 'base64');
+
+const JP = { category: 85, groups: ['SV2a: Pokemon Card 151'], items: [[1001, 0, 'Squirtle - 170/165', '170/165', 1], [1004, 0, 'Charizard ex - 201/165', '201/165', 1]] };
+const EN = { category: 3, groups: ['SV: Scarlet & Violet 151'], items: [[2001, 0, '151 Elite Trainer Box', '', 1]] };
+const PJP = { updated: 'x', sub: ['Normal', 'Holofoil'], p: { 1001: [[0, 10], [1, 25]], 1004: [[1, 100]] } };
+const PEN = { updated: 'x', sub: ['Normal'], p: { 2001: [[0, 50]] } };
+
+async function mock(page, { prices = true, fx = 0.8 } = {}) {
+  await page.route('**/data/catalog/pokemon-japan.json', (r) => r.fulfill({ json: JP }));
+  await page.route('**/data/catalog/pokemon.json', (r) => r.fulfill({ json: EN }));
+  await page.route('**/tcgplayer-cdn.tcgplayer.com/**', (r) => r.fulfill({ body: PNG, contentType: 'image/png' }));
+  await page.route('**/api.frankfurter.dev/**', (r) => (fx ? r.fulfill({ json: { rate: fx } }) : r.abort()));
+  if (prices) {
+    await page.route('**/raw.githubusercontent.com/**/prices/pokemon-japan.json', (r) => r.fulfill({ json: PJP, headers: { 'access-control-allow-origin': '*' } }));
+    await page.route('**/raw.githubusercontent.com/**/prices/pokemon.json', (r) => r.fulfill({ json: PEN, headers: { 'access-control-allow-origin': '*' } }));
+  }
+}
+async function importCsv(page, csv) {
+  await page.goto('/#/portfolio');
+  await page.getByRole('button', { name: 'Remove sample cards' }).first().click();
+  await page.getByRole('button', { name: 'Import' }).first().click();
+  await page.setInputFiles('#imp-file', { name: 'a.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await page.getByRole('button', { name: /^Import \d/ }).click();
+}
+const H = 'Product Name,Set,Card Number,Variance,Card Condition,Quantity,Average Cost Paid,Market Price\n';
+const price = (page, name) => page.locator('.ctile', { hasText: name }).locator('.tprice .v').first();
+
+test('a Japanese card gets today\'s TCGplayer price in pounds, using its own variant', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, H + 'Squirtle (JP),Pokemon 151,170/165,Holofoil,Near Mint,1,5,1');
+  await expect(price(page, 'Squirtle')).toHaveText('£20.00');                 // $25 holofoil x 0.8, not the $10 normal price
+});
+
+test('the card detail says where the price came from', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, H + 'Charizard ex (JP),Pokemon 151,201/165,,Near Mint,1,5,1');
+  await expect(price(page, 'Charizard')).toHaveText('£80.00');
+  await page.locator('.ctile', { hasText: 'Charizard' }).click();
+  await expect(page.getByRole('dialog')).toContainText('TCGplayer Holofoil');
+});
+
+test('a lower condition is adjusted, a sealed product is not', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, H + 'Charizard ex (JP),Pokemon 151,201/165,,Lightly Played,1,5,1\n151 Elite Trainer Box,SV: 151,,,,1,5,1');
+  await expect(price(page, 'Charizard')).toHaveText('£68.00');                 // 80 x 85%
+  await expect(price(page, 'Elite Trainer Box')).toHaveText('£40.00');         // $50 x 0.8, no condition adjustment
+});
+
+test('if the price file cannot be loaded the entered price is kept and nothing breaks', async ({ page }) => {
+  await mock(page, { prices: false });
+  await importCsv(page, H + 'Squirtle (JP),Pokemon 151,170/165,,Near Mint,1,5,17');
+  await expect(price(page, 'Squirtle')).toHaveText('£17.00');
+});
+
+test('if the exchange rate is down the entered price is kept', async ({ page }) => {
+  await mock(page, { fx: 0 });
+  await importCsv(page, H + 'Squirtle (JP),Pokemon 151,170/165,,Near Mint,1,5,17');
+  await expect(price(page, 'Squirtle')).toHaveText('£17.00');
+});
+
+test('you can switch an item to your own price', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, H + 'Charizard ex (JP),Pokemon 151,201/165,,Near Mint,1,5,12');
+  await expect(price(page, 'Charizard')).toHaveText('£80.00');
+  await page.locator('.ctile', { hasText: 'Charizard' }).click();
+  await page.getByRole('button', { name: 'Use my own price' }).click();
+  await page.keyboard.press('Escape');
+  await expect(price(page, 'Charizard')).toHaveText('£12.00');
+});
+
+test('graded cards are never repriced from the catalogue', async ({ page }) => {
+  await mock(page);
+  await importCsv(page, 'Product Name,Set,Card Number,Grade,Quantity,Market Price\nCharizard ex (JP),Pokemon 151,201/165,PSA 10,1,900');
+  await expect(price(page, 'Charizard')).toHaveText('£900.00');
+});
+
+test('the price file is downloaded once however many cards use it', async ({ page }) => {
+  await mock(page);
+  let n = 0;
+  page.on('request', (r) => { if (/prices\/pokemon-japan\.json/.test(r.url())) n++; });
+  await importCsv(page, H + 'Squirtle (JP),Pokemon 151,170/165,,Near Mint,1,5,1\nCharizard ex (JP),Pokemon 151,201/165,,Near Mint,1,5,1');
+  await expect(price(page, 'Charizard')).toHaveText('£80.00');
+  expect(n).toBe(1);
+});

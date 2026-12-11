@@ -45,9 +45,9 @@ export async function fillImages(onChange) {
     for (const h of getHoldings().filter((x) => !x.img && !x.tcgp && !x.tcgpTried).slice()) {
       if (!getHolding(h.id)) continue;
       try {
-        const id = await findProduct(h);
-        updateHolding(h.id, id ? { tcgp: id, tcgpTried: true } : { tcgpTried: true });
-        if (id) changed();
+        const m = await findProduct(h);
+        updateHolding(h.id, m ? { tcgp: m.id, tcgpSlug: m.slug, tcgpTried: true } : { tcgpTried: true });
+        if (m) changed();
       } catch (e) { /* catalogue unavailable: try again next visit */ }
     }
     for (const h of getHoldings().filter((x) => !x.img && !x.imgTried && (x.game || 'pokemon') === 'pokemon' && x.kind !== 'sealed' && x.lang !== 'ja').slice()) {

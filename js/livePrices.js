@@ -2,6 +2,7 @@
 // These are market guide prices (trend or market price), NOT eBay sold prices, and not UK-only.
 // Graded cards have no price here, so they keep the price you enter.
 import { getPricing } from './cards.js';
+import { catalogPrice } from './catalogPrices.js';
 import { getHoldings, updateHolding } from './store.js';
 
 const HOUR = 3600e3;
@@ -48,11 +49,16 @@ export function pickTcgplayer(tp) {
 const eligible = (h, force) => !h.sample && !h.manual && h.kind === 'raw' && h.dbId &&
   (force || !h.live || Date.now() - h.live.at > PRICE_TTL);
 
+// Cards without a link to the English card database (Japanese cards, sealed products, other games) but matched in the catalogue.
+const eligibleCatalog = (h, force) => !h.sample && !h.manual && (h.kind === 'raw' || h.kind === 'sealed') && !h.dbId && Number.isInteger(h.tcgp) &&
+  (force || !h.live || Date.now() - h.live.at > PRICE_TTL);
+
 let running = false, pending = null;
 export async function refreshPrices(onChange, force) {
   if (running) { pending = { onChange, force }; return; }
   const todo = getHoldings().filter((h) => eligible(h, force));
-  if (!todo.length) return;
+  const todo2 = getHoldings().filter((h) => eligibleCatalog(h, force));
+  if (!todo.length && !todo2.length) return;
   running = true;
   let failed = 0, found = 0;
   try {
@@ -70,6 +76,17 @@ export async function refreshPrices(onChange, force) {
           live: { gbp: Math.round(gbp * 100) / 100, src: cm ? 'Cardmarket' : 'TCGplayer', field: (cm || tp).field, orig: (cm || tp).value, cur: from.toUpperCase(), at: Date.now() },
           history: hist
         });
+        found++; onChange();
+      } catch (e) { failed++; }
+    }
+    for (const h of todo2.slice()) {
+      try {
+        const p = await catalogPrice(h);
+        if (!p) { updateHolding(h.id, { live: { none: true, at: Date.now() } }); continue; }
+        const gbp = Math.round(p.usd * (await rate('usd')) * 100) / 100;
+        const day = new Date().toISOString().slice(0, 10);
+        const hist = (h.history || []).filter((x) => x.d !== day).concat({ d: day, gbp }).slice(-400);
+        updateHolding(h.id, { live: { gbp, src: 'TCGplayer', field: p.sub, orig: p.usd, cur: 'USD', at: Date.now() }, history: hist });
         found++; onChange();
       } catch (e) { failed++; }
     }

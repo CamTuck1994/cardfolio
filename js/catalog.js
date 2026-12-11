@@ -91,7 +91,7 @@ export async function findProduct(h) {
     let idx;
     try { idx = await load(slug); } catch (e) { continue; }
     const id = matchHolding(h, idx);
-    if (id) return id;
+    if (id) return { id, slug };
   }
   return null;
 }

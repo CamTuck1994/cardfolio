@@ -174,7 +174,9 @@ export default function portfolio(root) {
     chart = mountChart(host, { rows, height: 200, label: 'Line chart of the price of ' + h.name + ' over the last year', keys: [{ key: 'price', name: 'Price', color: 'var(--series-1)', area: true }] });
   }
   function liveNote(h, again) {
-    if (h.sample || h.kind !== 'raw') return h.kind === 'graded' ? el('p', { class: 'muted small', text: 'Graded cards use the price you entered. Live graded prices are not available from the free sources.' }) : null;
+    if (h.sample) return null;
+    if (h.kind === 'graded') return el('p', { class: 'muted small', text: 'Graded cards use the price you entered. Live graded prices are not available from the free sources.' });
+    if (h.kind !== 'raw' && h.kind !== 'sealed') return null;
     if (h.manual) return el('p', { class: 'muted small' }, 'Using your own price. ', el('button', { type: 'button', class: 'quiet', text: 'Use the live price', onclick: () => { updateHolding(h.id, { manual: false }); again(); } }));
     if (usesLive(h)) {
       const f = conditionFactor(h.condition);
@@ -185,6 +187,7 @@ export default function portfolio(root) {
         el('button', { type: 'button', class: 'quiet', text: 'Use my own price', onclick: () => { updateHolding(h.id, { manual: true }); again(); } }));
     }
     if (h.dbId) return el('p', { class: 'muted small', text: h.live && h.live.none ? 'No live price is available for this card, so it uses the price you entered.' + (h.market ? '' : ' You left it blank, so it counts as £0. Add the card again with your own price.') : 'Looking up the live price…' });
+    if (Number.isInteger(h.tcgp) && (h.kind === 'raw' || h.kind === 'sealed')) return el('p', { class: 'muted small', text: h.live && h.live.none ? 'No live price is available for this item, so it uses the price you entered.' : 'Looking up the live price…' });
     return el('p', { class: 'muted small', text: 'This card is not linked to the card database, so it uses the price you entered. Add it again through search to get live prices.' });
   }
   function fact(l, v) { return el('div', null, el('span', { class: 'l', text: l }), el('span', { class: 'v', text: v })); }

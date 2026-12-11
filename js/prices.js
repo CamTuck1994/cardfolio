@@ -18,7 +18,7 @@ export function getConditionFactors() {
 }
 export function setConditionFactors(f) { try { localStorage.setItem(CF_KEY, JSON.stringify(f)); } catch (e) { /* ignore */ } cache.clear(); }
 export const conditionFactor = (c) => { const v = getConditionFactors()[c]; return v > 0 ? v : 1; };
-export const usesLive = (h) => !h.sample && !h.manual && h.kind === 'raw' && h.live && !h.live.none && h.live.gbp > 0;
+export const usesLive = (h) => !h.sample && !h.manual && (h.kind === 'raw' || h.kind === 'sealed') && h.live && !h.live.none && h.live.gbp > 0;
 export const effectiveMarket = (h) => (usesLive(h) ? Math.round(h.live.gbp * conditionFactor(h.condition) * 100) / 100 : h.market);
 
 function hash(s) {
