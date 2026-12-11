@@ -63,6 +63,38 @@
    "items": 12238,
    "withImage": 12238,
    "bytes": 750155
+  },
+  "mtg": {
+   "category": 1,
+   "name": "Magic",
+   "groups": 459,
+   "items": 121661,
+   "withImage": 121661,
+   "bytes": 5542742
+  },
+  "yugioh": {
+   "category": 2,
+   "name": "YuGiOh",
+   "groups": 662,
+   "items": 48359,
+   "withImage": 48359,
+   "bytes": 2545808
+  },
+  "digimon": {
+   "category": 63,
+   "name": "Digimon Card Game",
+   "groups": 108,
+   "items": 9992,
+   "withImage": 9992,
+   "bytes": 515091
+  },
+  "swu": {
+   "category": 79,
+   "name": "Star Wars Unlimited",
+   "groups": 35,
+   "items": 9899,
+   "withImage": 9899,
+   "bytes": 569698
   }
  }
 }
