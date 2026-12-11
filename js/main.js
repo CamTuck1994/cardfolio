@@ -4,6 +4,7 @@ import dashboard from './views/dashboard.js';
 import portfolio from './views/portfolio.js';
 import scan from './views/scan.js';
 import grade from './views/grade.js';
+import sets from './views/sets.js';
 import settings from './views/settings.js';
 import welcome from './views/welcome.js';
 
@@ -15,6 +16,7 @@ const routes = {
   dashboard: { view: dashboard, title: 'Dashboard' },
   portfolio: { view: portfolio, title: 'Portfolio' },
   scan: { view: scan, title: 'Scan a card' },
+  sets: { view: sets, title: 'Sets' },
   grade: { view: grade, title: 'Grade estimate' },
   settings: { view: settings, title: 'Settings' },
   welcome: { view: welcome, title: 'Welcome' }

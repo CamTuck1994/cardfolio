@@ -323,3 +323,10 @@ h1 .kana{font-size:.72rem;position:relative;top:-.12em}
 }
 .layer .hero{overflow:visible}
 .layer .hero::before{right:-10px;top:-50px;width:200px;height:200px;filter:blur(8px)}
+
+/* Set completion */
+.setrow{display:grid;gap:10px;text-decoration:none;color:inherit}.setrow:hover{border-color:var(--line-strong)}
+.setname{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.progress{height:8px;background:var(--sunk);border-radius:99px;overflow:hidden}.progress.big{height:12px;margin:0 0 16px}
+.progress i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.setcard{cursor:default}.setcard.miss .art{opacity:.4;filter:grayscale(1)}.setcard:hover{transform:none;box-shadow:none}

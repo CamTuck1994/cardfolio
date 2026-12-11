@@ -25,16 +25,16 @@ export function slugsFor(h) {
 }
 
 export function indexCatalog(data) {
-  const byBase = new Map(), byFull = new Map(), byNum = new Map(), all = [];
+  const byBase = new Map(), byFull = new Map(), byNum = new Map(), byId = new Map(), byGroup = new Map(), all = [];
   for (const it of data.items) {
-    const o = { id: it[0], group: data.groups[it[1]], name: it[2], num: it[3], img: it[4] };
+    const o = { id: it[0], gi: it[1], group: data.groups[it[1]], name: it[2], num: it[3], img: it[4] };
     if (!o.img) continue;
-    all.push(o);
+    all.push(o); byId.set(o.id, o); (byGroup.get(o.gi) || byGroup.set(o.gi, []).get(o.gi)).push(o);
     if (o.num) { const k = numKey(o.num); (byNum.get(k) || byNum.set(k, []).get(k)).push(o); }
     const b = baseKey(o.name); (byBase.get(b) || byBase.set(b, []).get(b)).push(o);
     const f = fullKey(o.name); (byFull.get(f) || byFull.set(f, []).get(f)).push(o);
   }
-  return { byBase, byFull, byNum, all };
+  return { byBase, byFull, byNum, byId, byGroup, all };
 }
 
 // Returns the product id of the best match in one indexed category, or null.
@@ -78,7 +78,7 @@ export const tcgpUrls = (id) => ['https://tcgplayer-cdn.tcgplayer.com/product/' 
 export const validTcgp = (id) => Number.isInteger(id) && id > 0;
 
 const cache = new Map();
-async function load(slug) {
+export async function load(slug) {
   if (!cache.has(slug)) {
     cache.set(slug, fetch(BASE + slug + '.json').then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(indexCatalog)
       .catch((e) => { cache.delete(slug); throw e; }));

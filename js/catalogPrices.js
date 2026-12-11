@@ -4,7 +4,7 @@ import { slugsFor, validTcgp } from './catalog.js';
 
 const URL_BASE = 'https://raw.githubusercontent.com/CamTuck1994/cardfolio/data/prices/';
 const cache = new Map();
-async function load(slug) {
+export async function load(slug) {
   if (!cache.has(slug)) {
     cache.set(slug, fetch(URL_BASE + slug + '.json', { cache: 'no-cache' }).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
       .catch((e) => { cache.delete(slug); throw e; }));
