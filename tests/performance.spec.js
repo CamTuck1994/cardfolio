@@ -19,7 +19,7 @@ function seed(n, extra) {
 }
 
 test.describe('catalogue data health', () => {
-  const files = fs.existsSync(CAT) ? fs.readdirSync(CAT).filter((f) => f.endsWith('.json') && !['meta.json', 'categories.json'].includes(f)) : [];
+  const files = fs.existsSync(CAT) ? fs.readdirSync(CAT).filter((f) => f.endsWith('.json') && !['meta.json', 'categories.json', 'logos.json'].includes(f)) : [];
   test('the catalogue exists with the core files', () => {
     expect(files).toEqual(expect.arrayContaining(['pokemon.json', 'pokemon-japan.json']));
   });
@@ -42,6 +42,15 @@ test.describe('catalogue data health', () => {
       expect(withImg / d.items.length).toBeGreaterThan(0.9);
     });
   }
+  test('logos.json, when present, only holds https links and stays small', () => {
+    const f = path.join(CAT, 'logos.json');
+    if (!fs.existsSync(f)) return;
+    expect(fs.statSync(f).size).toBeLessThan(500 * 1024);
+    const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+    let bad = 0;
+    for (const slug of Object.keys(d)) for (const [name, v] of Object.entries(d[slug])) if (!(typeof name === 'string' && Array.isArray(v) && /^https:\/\//.test(v[0]) && (v[1] === 0 || v[1] === 1))) bad++;
+    expect(bad, 'malformed logo entries').toBe(0);
+  });
   test('the whole catalogue stays under 25 MB', () => {
     const total = files.reduce((a, f) => a + fs.statSync(path.join(CAT, f)).size, 0);
     expect(total).toBeLessThan(25 * 1024 * 1024);

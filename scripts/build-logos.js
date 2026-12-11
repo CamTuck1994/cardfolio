@@ -23,6 +23,7 @@ const get = async (url) => { const r = await fetch(url, { headers: { 'User-Agent
       ? await need(slug === 'pokemon' ? 'tcgdex-en' : 'tcgdex-ja', () => get('https://api.tcgdex.net/v2/' + (slug === 'pokemon' ? 'en' : 'ja') + '/sets'))
       : await need('scryfall', async () => (await get('https://api.scryfall.com/sets')).data);
     if (!src) continue;                                      // keep the previous logos for this game
+    console.log(slug + ': source has ' + src.length + ' sets, ' + src.filter((x) => x.logo || x.icon_svg_uri).length + ' with a logo; example ' + JSON.stringify(src[src.length - 1]).slice(0, 200) + '; example group ' + JSON.stringify(groups[0]).slice(0, 200));
     const found = {};
     for (const g of groups) { const m = match[rule](g, src); if (m) found[g.name] = [m.url, m.mono]; }
     console.log(slug + ': ' + Object.keys(found).length + ' of ' + groups.length + ' sets have a logo');
