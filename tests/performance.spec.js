@@ -23,11 +23,11 @@ test.describe('catalogue data health', () => {
   test('the catalogue exists with the core files', () => {
     expect(files).toEqual(expect.arrayContaining(['pokemon.json', 'pokemon-japan.json']));
   });
-  const MIN = { 'pokemon.json': 20000, 'pokemon-japan.json': 20000, 'cyberpunk.json': 300 };
+  const MIN = { 'pokemon.json': 20000, 'pokemon-japan.json': 20000, 'cyberpunk.json': 300, 'mtg.json': 30000, 'yugioh.json': 20000 };
   for (const f of files) {
     test(`${f} is well formed, a sensible size and has pictures`, () => {
       const size = fs.statSync(path.join(CAT, f)).size;
-      expect(size, 'file size').toBeLessThan(3 * 1024 * 1024);
+      expect(size, 'file size').toBeLessThan(6 * 1024 * 1024);
       const d = JSON.parse(fs.readFileSync(path.join(CAT, f), 'utf8'));
       expect(Array.isArray(d.groups) && Array.isArray(d.items)).toBe(true);
       expect(d.items.length).toBeGreaterThanOrEqual(MIN[f] || 50);
@@ -42,9 +42,9 @@ test.describe('catalogue data health', () => {
       expect(withImg / d.items.length).toBeGreaterThan(0.9);
     });
   }
-  test('the whole catalogue stays under 12 MB', () => {
+  test('the whole catalogue stays under 25 MB', () => {
     const total = files.reduce((a, f) => a + fs.statSync(path.join(CAT, f)).size, 0);
-    expect(total).toBeLessThan(12 * 1024 * 1024);
+    expect(total).toBeLessThan(25 * 1024 * 1024);
   });
 });
 

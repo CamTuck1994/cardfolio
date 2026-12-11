@@ -21,7 +21,7 @@ const NOISE = /pattern|reverse|prerelease|staff|stamp|league|promo stamp|jumbo|c
 export function slugsFor(h) {
   const g = h.game || 'pokemon';
   if (g === 'pokemon') return h.lang === 'ja' ? ['pokemon-japan', 'pokemon'] : ['pokemon', 'pokemon-japan'];
-  return { cyberpunk: ['cyberpunk'], dbs: ['dbs-fusion', 'dbs-ccg'], lorcana: ['lorcana'], onepiece: ['onepiece'], fab: ['fab'] }[g] || [];
+  return { cyberpunk: ['cyberpunk'], dbs: ['dbs-fusion', 'dbs-ccg'], lorcana: ['lorcana'], onepiece: ['onepiece'], fab: ['fab'], mtg: ['mtg'], yugioh: ['yugioh'], digimon: ['digimon'], swu: ['swu'] }[g] || [];
 }
 
 export function indexCatalog(data) {

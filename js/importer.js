@@ -39,7 +39,7 @@ export function parseCsv(text) {
 
 const norm = (s) => String(s || '').toLowerCase().replace(/\(.*?\)/g, '').replace(/[^a-z0-9]/g, '');
 const SEALED = /\b(box|booster|bundle|elite trainer|etb|tin|display|case|blister|sealed)\b/i;
-const GAME_WORDS = [['pokemon', /pok[eé]mon/i], ['mtg', /magic|mtg/i], ['yugioh', /yu-?gi-?oh/i], ['onepiece', /one piece/i], ['lorcana', /lorcana/i], ['fab', /flesh and blood/i], ['dbs', /dragon ball/i], ['cyberpunk', /cyberpunk/i]];
+const GAME_WORDS = [['pokemon', /pok[eé]mon/i], ['mtg', /magic|mtg/i], ['yugioh', /yu-?gi-?oh/i], ['onepiece', /one piece/i], ['lorcana', /lorcana/i], ['fab', /flesh and blood/i], ['dbs', /dragon ball/i], ['cyberpunk', /cyberpunk/i], ['digimon', /digimon/i], ['swu', /star wars:? unlimited/i]];
 function gameFromCategory(cat) {
   if (!cat) return { game: 'pokemon' };
   for (const [id, re] of GAME_WORDS) if (re.test(cat)) return { game: id };

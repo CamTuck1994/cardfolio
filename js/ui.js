@@ -51,7 +51,7 @@ export function variantLabel(h) {
   return h.kind === 'graded' ? h.company + ' ' + h.grade : 'Raw ' + h.condition;
 }
 export const kana = (t) => el('span', { class: 'kana', 'aria-hidden': 'true', text: t });
-export const GAMES = { pokemon: 'Pokémon', mtg: 'Magic: The Gathering', yugioh: 'Yu-Gi-Oh!', onepiece: 'One Piece', lorcana: 'Disney Lorcana', fab: 'Flesh and Blood', dbs: 'Dragon Ball', cyberpunk: 'Cyberpunk', other: 'Other' };
+export const GAMES = { pokemon: 'Pokémon', mtg: 'Magic: The Gathering', yugioh: 'Yu-Gi-Oh!', onepiece: 'One Piece', lorcana: 'Disney Lorcana', fab: 'Flesh and Blood', dbs: 'Dragon Ball', cyberpunk: 'Cyberpunk', digimon: 'Digimon', swu: 'Star Wars: Unlimited', other: 'Other' };
 export const gameId = (h) => h.game || 'pokemon';
 export const gameLabel = (h) => (gameId(h) === 'other' && h.gameName ? h.gameName : GAMES[gameId(h)] || 'Other');
 
