@@ -1,6 +1,8 @@
 import { el, kana, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js';
-import { getHoldings, hasSample, removeSample } from '../store.js';
-import { portfolioSeries, priceSeries, DAYS } from '../prices.js';
+import { getHoldings, hasSample, removeSample, getVisit, setVisit, getWishlist } from '../store.js';
+import { snapshot, rollVisit, changesSince } from '../changes.js';
+import { wishlistStatus } from '../wishlist.js';
+import { portfolioSeries, priceSeries, priceNow, DAYS } from '../prices.js';
 import { refreshPrices } from '../livePrices.js';
 import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
@@ -21,6 +23,28 @@ export default function dashboard(root) {
   let lay = null;
   const wrap = el('div');
   root.append(wrap);
+
+  // "Since your last visit" and wishlist price alerts, shown above the portfolio.
+  function notices(holdings) {
+    const box = el('div', { class: 'stack' });
+    const snap = snapshot(holdings, priceNow, Date.now());
+    const visit = rollVisit(getVisit(), snap);
+    if (JSON.stringify(visit) !== JSON.stringify(getVisit())) setVisit(visit);
+    const ch = changesSince(visit.base, snap, holdings);
+    if (ch && (ch.rows.length || ch.added)) {
+      const days = Math.max(1, Math.round((Date.now() - ch.since) / 86400000));
+      box.append(el('section', { class: 'panel changes', 'aria-labelledby': 'chg-h' },
+        el('h2', { id: 'chg-h', text: 'Since your last visit' }),
+        el('p', { class: 'muted small', text: days + (days === 1 ? ' day' : ' days') + ' ago' }),
+        el('p', null, 'Your portfolio is ', deltaEl(ch.total, ch.frac, true), ch.added ? ' (and ' + ch.added + ' new ' + (ch.added === 1 ? 'card' : 'cards') + ' added since).' : '.'),
+        ch.rows.length ? el('ul', null, ch.rows.slice(0, 3).map((r) => el('li', null, el('span', { text: r.h.name }), deltaEl(r.change, r.from ? r.change / r.from : 0, true)))) : null));
+    }
+    if (getWishlist().length) wishlistStatus().then((rows) => {
+      const hit = rows.filter((r) => r.reached);
+      if (hit.length && box.isConnected) box.append(el('section', { class: 'panel alert-hit', role: 'status' }, el('h2', { text: 'Wishlist alert' }), el('p', null, hit.map((r) => r.w.name + ' is ' + gbp(r.price) + ' (your target ' + gbp(r.w.target) + ')').join('. ') + '. ', el('a', { href: '#/wishlist', text: 'Open your wishlist' }))));
+    });
+    return box;
+  }
 
   function render() {
     if (chart) { chart.destroy(); chart = null; }
@@ -127,7 +151,7 @@ export default function dashboard(root) {
       { label: 'Value over time', nodes: [rangebar, chartCard] },
       { label: 'Breakdown', nodes: [el('div', { class: 'dash-grid2' }, alloc, moversCard)] }
     ]);
-    wrap.append(lay.el);
+    wrap.append(notices(holdings), lay.el);
 
     if (!asTable) {
       chart = mountChart(chartHost, {

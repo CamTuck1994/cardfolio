@@ -1,6 +1,6 @@
 // Set completion: for each set you own cards from, which cards you have, which are missing, and what the missing ones cost.
 import { el, kana, gbp } from '../ui.js';
-import { getHoldings } from '../store.js';
+import { getHoldings, addWish, getWishlist } from '../store.js';
 import { load as loadCatalog, slugsFor, tcgpUrls, validTcgp } from '../catalog.js';
 import { load as loadPrices, pickPrice } from '../catalogPrices.js';
 import { fxRate } from '../fx.js';
@@ -27,6 +27,13 @@ async function prices(slug) {
   try { const [file, rate] = await Promise.all([loadPrices(slug), fxRate('usd')]); return { file, rate }; } catch (e) { return null; }
 }
 const cost = (p, id) => { if (!p) return null; const r = pickPrice(p.file, id, ''); return r ? r.usd * p.rate : null; };
+
+function wishBtn(c, slug) {
+  const on = () => getWishlist().some((w) => w.tcgp === c.id && w.tcgpSlug === slug);
+  const b = el('button', { type: 'button', class: 'quiet wishbtn', text: on() ? 'On wishlist' : 'Add to wishlist', 'aria-label': (on() ? 'On wishlist: ' : 'Add to wishlist: ') + c.name });
+  b.addEventListener('click', () => { addWish({ name: c.name.replace(/\s+-\s+[\w/-]*\d[\w/-]*$/, ''), set: c.group, number: c.num, game: /^pokemon/.test(slug) ? 'pokemon' : /^dbs/.test(slug) ? 'dbs' : slug, tcgp: c.id, tcgpSlug: slug }); b.textContent = 'On wishlist'; });
+  return b;
+}
 
 export default function sets(root) {
   const wrap = el('div');
@@ -90,7 +97,8 @@ export default function sets(root) {
         return el('div', { class: 'ctile setcard ' + (own ? 'own' : 'miss'), 'data-id': String(c.id), 'aria-label': c.name + ', ' + (own ? 'you have this card' : 'missing') },
           el('div', { class: 'art' }, img),
           el('div', { class: 'tmeta' }, el('span', { class: 'tname', text: c.name }), el('span', { class: 'tset', text: '#' + c.num })),
-          el('div', { class: 'tfoot' }, el('span', { class: 'pill ' + (own ? 'pass' : 'none'), text: own ? 'Owned' + (mine.get(c.id) > 1 ? ' ×' + mine.get(c.id) : '') : 'Missing' }), v != null ? el('span', { class: 'muted small', text: gbp(v) }) : null));
+          el('div', { class: 'tfoot' }, el('span', { class: 'pill ' + (own ? 'pass' : 'none'), text: own ? 'Owned' + (mine.get(c.id) > 1 ? ' ×' + mine.get(c.id) : '') : 'Missing' }), v != null ? el('span', { class: 'muted small', text: gbp(v) }) : null),
+          own ? null : wishBtn(c, slug));
       }));
     };
     toggle.addEventListener('click', () => { only = !only; draw(); });

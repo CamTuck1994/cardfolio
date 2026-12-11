@@ -58,3 +58,18 @@ export function clearAll() {
   state.holdings = [];
   save();
 }
+
+// Wishlist: cards you want, with the price you would pay.
+export const getWishlist = () => state.wishlist || [];
+export function addWish(w) {
+  state.wishlist = state.wishlist || [];
+  if (state.wishlist.some((x) => x.tcgp === w.tcgp && x.tcgpSlug === w.tcgpSlug)) return null;       // already on the list
+  const item = Object.assign({ id: uid(), added: Date.now(), target: null }, w);
+  state.wishlist.push(item); save(); return item;
+}
+export function updateWish(id, patch) { const w = (state.wishlist || []).find((x) => x.id === id); if (w) { Object.assign(w, patch); save(); } }
+export function removeWish(id) { state.wishlist = (state.wishlist || []).filter((x) => x.id !== id); save(); }
+
+// What the portfolio looked like at your previous visits, for the "since your last visit" summary.
+export const getVisit = () => state.visit || null;
+export function setVisit(v) { state.visit = v; save(); }
