@@ -2,6 +2,8 @@ import { el, kana, gbp, gbp0, deltaEl, variantLabel, shortDate } from '../ui.js'
 import { getHoldings, hasSample, removeSample, getVisit, setVisit, getWishlist } from '../store.js';
 import { snapshot, rollVisit, changesSince } from '../changes.js';
 import { wishlistStatus } from '../wishlist.js';
+import { ownedSets } from './sets.js';
+import { loadLogos, setLogo } from '../setlogos.js';
 import { portfolioSeries, priceSeries, priceNow, DAYS } from '../prices.js';
 import { refreshPrices } from '../livePrices.js';
 import { mountChart } from '../charts.js';
@@ -44,6 +46,36 @@ export default function dashboard(root) {
       if (hit.length && box.isConnected) box.append(el('section', { class: 'panel alert-hit', role: 'status' }, el('h2', { text: 'Wishlist alert' }), el('p', null, hit.map((r) => r.w.name + ' is ' + gbp(r.price) + ' (your target ' + gbp(r.w.target) + ')').join('. ') + '. ', el('a', { href: '#/wishlist', text: 'Open your wishlist' }))));
     });
     return box;
+  }
+
+  // The six most valuable holdings, as big pictures.
+  function topCards(holdings) {
+    const best = holdings.map((h) => ({ h, v: h.qty * priceSeries(h)[0] })).sort((a, b) => b.v - a.v).slice(0, 6);
+    return el('section', { class: 'panel', 'aria-labelledby': 'top-h' },
+      el('div', { class: 'chart-head' }, el('h2', { id: 'top-h', text: 'Your most valuable cards' }), el('a', { href: '#/portfolio', class: 'quiet', text: 'See all' })),
+      el('ul', { class: 'topcards' }, best.map(({ h, v }) => el('li', { 'data-top': h.name },
+        el('span', { class: 'art' }, artContent(h)),
+        el('span', { class: 'nm', text: h.name }),
+        el('span', { class: 'v', text: gbp(v) }),
+        h.qty > 1 ? el('span', { class: 'muted small', text: h.qty + ' copies' }) : null))));
+  }
+  // The three sets you are closest to finishing. Needs the card database, so it fills in a moment after the page appears.
+  function setProgress() {
+    const host = el('section', { class: 'panel', 'aria-labelledby': 'sp-h', hidden: true },
+      el('div', { class: 'chart-head' }, el('h2', { id: 'sp-h', text: 'Closest to complete' }), el('a', { href: '#/sets', class: 'quiet', text: 'All sets' })));
+    ownedSets().then(async (rows) => {
+      rows = rows.filter((r) => r.have < r.total).sort((a, b) => b.have / b.total - a.have / a.total).slice(0, 3);
+      if (!rows.length) return;
+      const logos = await loadLogos();
+      host.append(el('div', { class: 'stack' }, rows.map((r) => {
+        const pc = Math.round((r.have / r.total) * 100);
+        return el('a', { class: 'dset', href: '#/sets?slug=' + r.slug + '&g=' + r.gi, 'data-dset': r.name },
+          setLogo(r.slug, r.name, logos), el('span', { class: 'dsetname' }, el('strong', { text: r.name }), el('span', { class: 'muted small', text: r.have + ' of ' + r.total + ' cards (' + pc + '%)' })),
+          el('span', { class: 'progress', role: 'img', 'aria-label': pc + ' percent complete' }, el('i', { style: 'width:' + pc + '%' })));
+      })));
+      host.hidden = false;
+    }).catch(() => { /* no card database yet: leave the panel out */ });
+    return host;
   }
 
   function render() {
@@ -89,6 +121,7 @@ export default function dashboard(root) {
       el('div', { class: 'stat-tiles' },
         stat('Amount paid', gbp(now.cost)),
         stat('Cards held', String(qty), holdings.length + ' different cards'),
+        stat('Sets collected', String(new Set(holdings.map((h) => h.set).filter(Boolean)).size), 'across ' + new Set(holdings.map((h) => h.game || 'pokemon')).size + (new Set(holdings.map((h) => h.game || 'pokemon')).size === 1 ? ' game' : ' games')),
         stat('Graded share', gradedV + rawV ? Math.round((gradedV / (gradedV + rawV)) * 100) + '%' : '0%', gradedN + ' graded, ' + rawN + ' raw' + (sealN ? ', ' + sealN + ' sealed' : '')))];
 
     // range filter: one row above everything it scopes
@@ -148,6 +181,7 @@ export default function dashboard(root) {
 
     lay = layerize([
       { label: 'Portfolio value', nodes: g1 },
+      { label: 'Your best cards', nodes: [topCards(holdings), setProgress()] },
       { label: 'Value over time', nodes: [rangebar, chartCard] },
       { label: 'Breakdown', nodes: [el('div', { class: 'dash-grid2' }, alloc, moversCard)] }
     ]);

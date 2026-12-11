@@ -5,6 +5,7 @@ import { load as loadCatalog, slugsFor, tcgpUrls, validTcgp } from '../catalog.j
 import { load as loadPrices, pickPrice } from '../catalogPrices.js';
 import { fxRate } from '../fx.js';
 import { cardArt } from '../cardart.js';
+import { loadLogos, setLogo } from '../setlogos.js';
 
 const numOrder = (n) => { const m = String(n || '').match(/\d+/); return m ? parseInt(m[0], 10) : 1e9; };
 const query = () => new URLSearchParams(location.hash.split('?')[1] || '');
@@ -35,6 +36,26 @@ function wishBtn(c, slug) {
   return b;
 }
 
+// The sets you own cards from: [{ slug, gi, name, have, total }]. Used by the Sets page and the dashboard.
+export async function ownedSets(cache = new Map()) {
+  const owned = new Map();                                       // "slug:gi" -> Set of product ids
+  for (const h of getHoldings()) {
+    if (h.sample || h.kind === 'sealed' || !validTcgp(h.tcgp)) continue;
+    const loc = await locate(h, cache);
+    if (!loc) continue;
+    const k = loc.slug + ':' + loc.gi;
+    (owned.get(k) || owned.set(k, new Set()).get(k)).add(loc.id);
+  }
+  const rows = [];
+  for (const [k, ids] of owned) {
+    const [slug, gi] = [k.split(':')[0], Number(k.split(':')[1])];
+    const cards = cardsOf(cache.get(slug), gi);
+    if (!cards.length) continue;
+    rows.push({ slug, gi, name: cards[0].group, have: cards.filter((c) => ids.has(c.id)).length, total: cards.length });
+  }
+  return rows;
+}
+
 export default function sets(root) {
   const wrap = el('div');
   root.append(wrap);
@@ -44,29 +65,14 @@ export default function sets(root) {
   async function list() {
     wrap.replaceChildren(el('div', { class: 'page-head' }, el('div', null, el('h1', null, 'Sets', kana('セット')), el('p', { class: 'sub', text: 'See how close you are to finishing each set, and what the missing cards would cost.' }))),
       el('p', { class: 'muted', text: 'Working out your sets…' }));
-    const owned = new Map();                                     // "slug:gi" -> Set of product ids
-    for (const h of getHoldings()) {
-      if (h.sample || h.kind === 'sealed' || !validTcgp(h.tcgp)) continue;
-      const loc = await locate(h, cache); if (dead) return;
-      if (!loc) continue;
-      const k = loc.slug + ':' + loc.gi;
-      (owned.get(k) || owned.set(k, new Set()).get(k)).add(loc.id);
-    }
-    if (dead) return;
-    const rows = [];
-    for (const [k, ids] of owned) {
-      const [slug, gi] = [k.split(':')[0], Number(k.split(':')[1])];
-      const idx = cache.get(slug), cards = cardsOf(idx, gi);
-      if (!cards.length) continue;
-      const have = cards.filter((c) => ids.has(c.id)).length;
-      rows.push({ slug, gi, name: cards[0].group, have, total: cards.length });
-    }
+    const rows = await ownedSets(cache); if (dead) return;
     rows.sort((a, b) => b.have / b.total - a.have / a.total || b.have - a.have);
+    const logos = await loadLogos(); if (dead) return;
     wrap.replaceChildren(el('div', { class: 'page-head' }, el('div', null, el('h1', null, 'Sets', kana('セット')), el('p', { class: 'sub', text: 'See how close you are to finishing each set, and what the missing cards would cost.' }))),
       rows.length ? el('div', { class: 'stack' }, rows.map((r) => {
         const pc = Math.round((r.have / r.total) * 100);
         return el('a', { class: 'setrow panel', href: '#/sets?slug=' + r.slug + '&g=' + r.gi, 'data-set': r.name },
-          el('div', { class: 'setname' }, el('strong', { text: r.name }), el('span', { class: 'muted small', text: r.have + ' of ' + r.total + ' cards (' + pc + '%)' })),
+          el('div', { class: 'setname' }, setLogo(r.slug, r.name, logos), el('strong', { text: r.name }), el('span', { class: 'muted small', text: r.have + ' of ' + r.total + ' cards (' + pc + '%)' })),
           el('div', { class: 'progress', role: 'img', 'aria-label': pc + ' percent complete' }, el('i', { style: 'width:' + pc + '%' })));
       })) : el('div', { class: 'panel' }, el('p', { text: 'No sets to show yet.' }), el('p', { class: 'muted small', text: 'Sets appear once your cards are matched to the card database. Import or add cards in the portfolio, then come back.' })));
   }
@@ -105,7 +111,7 @@ export default function sets(root) {
     draw();
     wrap.replaceChildren(
       el('p', { class: 'crumb' }, el('a', { href: '#/sets', text: 'All sets' })),
-      el('div', { class: 'page-head' }, el('div', null, el('h1', { text: cards[0].group }), el('p', { class: 'sub', text: have + ' of ' + cards.length + ' cards (' + pc + '%)' }))),
+      el('div', { class: 'page-head' }, el('div', { class: 'sethead' }, setLogo(slug, cards[0].group, await loadLogos()), el('div', null, el('h1', { text: cards[0].group }), el('p', { class: 'sub', text: have + ' of ' + cards.length + ' cards (' + pc + '%)' })))),
       el('div', { class: 'stat-tiles' },
         el('div', { class: 'stat' }, el('span', { class: 'lbl', text: 'Cards owned' }), el('span', { class: 'val', id: 'set-have', text: have + ' / ' + cards.length })),
         el('div', { class: 'stat' }, el('span', { class: 'lbl', text: 'Cost to complete' }), el('span', { class: 'val', id: 'set-cost', text: p ? gbp(total) : 'Unavailable' }),

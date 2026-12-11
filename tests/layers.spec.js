@@ -1,8 +1,8 @@
 const { test, expect } = require('./helpers');
 
-test('the dashboard is made of three stacked sheets that pin while you scroll', async ({ page }) => {
+test('the dashboard is made of four stacked sheets that pin while you scroll', async ({ page }) => {
   await page.goto('/#/dashboard');
-  await expect(page.locator('.layers .layer')).toHaveCount(3);
+  await expect(page.locator('.layers .layer')).toHaveCount(4);
   await expect(page.locator('.layers .layer').first()).toHaveCSS('position', 'sticky');
 });
 
@@ -32,7 +32,7 @@ test('every sheet can be read to the bottom on a short screen', async ({ page })
   await page.setViewportSize({ width: 1100, height: 500 });
   await page.goto('/#/dashboard');
   const bottoms = await page.locator('.layers .layer').evaluateAll((ls) => ls.map((l) => Math.round(l.getBoundingClientRect().height)));
-  expect(bottoms.length).toBe(3);
+  expect(bottoms.length).toBe(4);
   // The tallest sheet is taller than the screen: it must pin by its bottom, i.e. with a negative top.
   const tops = await page.locator('.layers .layer').evaluateAll((ls) => ls.map((l) => parseFloat(l.style.top)));
   const i = bottoms.indexOf(Math.max(...bottoms));

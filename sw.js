@@ -25,6 +25,7 @@ const PRECACHE = [
  "js/photos.js",
  "js/prices.js",
  "js/sample.js",
+ "js/setlogos.js",
  "js/store.js",
  "js/theme.js",
  "js/ui.js",

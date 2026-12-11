@@ -347,3 +347,22 @@ h1 .kana{font-size:.72rem;position:relative;top:-.12em}
 .wishbtn{justify-self:start}
 @media(max-width:700px){.wrow{grid-template-columns:56px minmax(0,1fr) auto}.wt{grid-column:1 / 3}.wrow .quiet{justify-self:end}}
 .changes ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.changes li{display:flex;justify-content:space-between;gap:12px}
+
+/* Set logos */
+.setlogo{display:inline-grid;place-items:center;width:84px;height:44px;flex:none}
+.setlogo img{max-width:100%;max-height:100%;object-fit:contain}
+.setlogo.chip{background:#fff;border-radius:6px;padding:4px}
+.setbadge{display:grid;place-items:center;width:100%;height:100%;border:1px solid var(--accent);border-radius:6px;color:var(--accent);font:700 .8125rem/1 var(--display);letter-spacing:.04em;background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.setname{align-items:center}.setname strong{flex:1;min-width:0}
+.sethead{display:flex;gap:16px;align-items:center}.sethead .setlogo{width:112px;height:56px}
+
+/* Dashboard highlights */
+.topcards{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
+.topcards li{display:grid;gap:4px;align-content:start;min-width:0}
+.topcards .art{display:block;aspect-ratio:5/7;border-radius:6px;overflow:hidden;background:var(--sunk)}
+.topcards .art img,.topcards .art svg,.topcards .art>*{width:100%;height:100%;object-fit:cover;display:block}
+.topcards .nm{font-weight:600;font-size:.875rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topcards .v{font:600 1rem var(--display);font-variant-numeric:tabular-nums}
+@media(max-width:900px){.topcards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.dset{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center;text-decoration:none;color:inherit;padding:8px 0}
+.dset .progress{grid-column:1 / -1}.dsetname{display:grid;min-width:0}
