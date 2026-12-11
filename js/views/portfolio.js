@@ -7,6 +7,7 @@ import { mountChart } from '../charts.js';
 import { artContent } from '../images.js';
 import { fillImages, cleanName } from '../autoimage.js';
 import { searchCatalog, tcgpUrls } from '../catalog.js';
+import { gradeDecision } from '../gradecalc.js';
 import { photoUrl, setPhoto, removePhoto } from '../photos.js';
 import { searchCards, getCard } from '../cards.js';
 
@@ -159,6 +160,7 @@ export default function portfolio(root) {
             fact('Quantity', String(h.qty)), fact('Paid each', gbp(h.paid)), fact('Market each', gbp(unit(h))),
             fact('Value', gbp(value(h))), el('div', null, el('span', { class: 'l', text: 'Gain or loss' }), deltaEl(g, cost(h) ? g / cost(h) : null))))),
       liveNote(h, () => { d.close(); render(); detail(h.id); }),
+      h.sample || h.kind !== 'raw' ? null : gradePanel(h, unit(h)),
       h.sample ? null : fixPicker(h, () => { d.close(); refreshAfter(); detail(h.id); }),
       el('div', null, el('h3', { text: 'Price over the last year' }),
         h.sample ? null : el('p', { class: 'muted small', text: usesLive(h) ? 'History is built from the prices this app has recorded since you added the card, so it grows over time.' : 'This card holds at the price you entered.' }),
@@ -174,6 +176,33 @@ export default function portfolio(root) {
     const rows = [];
     for (let i = DAYS; i >= 0; i--) rows.push({ t: new Date(today.getTime() - i * 86400000), price: sr[i] });
     chart = mountChart(host, { rows, height: 200, label: 'Line chart of the price of ' + h.name + ' over the last year', keys: [{ key: 'price', name: 'Price', color: 'var(--series-1)', area: true }] });
+  }
+  // "Grade or don't": the prices of graded copies have no free source, so you enter them, and the sums are done for you.
+  function gradePanel(h, rawNow) {
+    const saved = h.gradeCalc || {};
+    const input = (id, label, val, step) => el('div', null, el('label', { class: 'field', for: id, text: label }), el('input', { id, type: 'number', min: '0', step: step || '0.01', value: val == null ? '' : String(val), inputmode: 'decimal' }));
+    const OUT = [['g10', 'Grade 10', 30], ['g9', 'Grade 9', 50], ['g8', 'Grade 8', 15], ['g7', 'Grade 7 or lower', 5]];
+    const fee = input('gc-cost', 'Cost to grade (fee, postage, insurance), £', saved.cost);
+    const cells = OUT.flatMap(([k, label, dp]) => [input('gc-p-' + k, label + ': your chance, %', saved['p' + k] != null ? saved['p' + k] : dp, '1'), input('gc-v-' + k, label + ': sells for, £', saved['v' + k])]);
+    const out = el('div', { class: 'gc-out', 'aria-live': 'polite' });
+    const box = el('details', { class: 'gc' }, el('summary', { text: 'Grade or don\'t?' }),
+      el('p', { class: 'muted small', text: 'Works out whether grading this card should pay off. Graded prices have no free source, so look up recent sales of graded copies and type them in. The chances are your own guess, so be honest about the card\'s condition. Check your grader\'s current fees.' }),
+      el('div', { class: 'gc-grid' }, fee, ...cells), out);
+    const calc = () => {
+      const g = (id) => { const v = box.querySelector('#' + id).value; return v === '' ? null : Number(v); };
+      const state = { cost: g('gc-cost') }; OUT.forEach(([k]) => { state['p' + k] = g('gc-p-' + k); state['v' + k] = g('gc-v-' + k); });
+      updateHolding(h.id, { gradeCalc: state });
+      const empty = state.cost == null || OUT.some(([k]) => state['v' + k] == null);
+      if (empty) { out.replaceChildren(el('p', { class: 'muted small', text: 'Enter the cost and what each grade sells for to see the result.' })); return; }
+      const r = gradeDecision({ raw: rawNow, cost: state.cost, outcomes: OUT.map(([k, label]) => ({ label, p: state['p' + k] || 0, price: state['v' + k] })) });
+      if (!r.ok) { out.replaceChildren(el('p', { class: 'err', text: r.reason })); return; }
+      out.replaceChildren(
+        el('p', { class: 'gc-verdict ' + (r.net > 0 ? 'yes' : 'no') }, r.net > 0 ? 'Worth grading' : 'Sell it raw', ' ', el('span', { class: 'muted', text: 'Expected result ' + (r.net >= 0 ? '+' : '-') + gbp(Math.abs(r.net)) + ' compared with selling it raw at ' + gbp(rawNow) + '.' })),
+        el('ul', { class: 'gc-list' }, r.perGrade.map((x) => el('li', { text: x.label + ' (' + x.p + '%): ' + (x.profit >= 0 ? 'gain ' : 'lose ') + gbp(Math.abs(x.profit)) }))),
+        r.breakEven != null ? el('p', { class: 'muted small', text: 'You break even if the chance of a ' + r.topLabel.toLowerCase() + ' is about ' + Math.round(r.breakEven) + '% (the rest ending at the lowest grade).' }) : el('p', { class: 'muted small', text: 'Even a ' + r.topLabel.toLowerCase() + ' would not cover the cost, so grading cannot pay off at these prices.' }));
+    };
+    box.addEventListener('input', calc); calc();
+    return box;
   }
   // "Wrong card?": search the catalogue and pin the right card or product. The choice is remembered and never overwritten.
   function fixPicker(h, again) {
