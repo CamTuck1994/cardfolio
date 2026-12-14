@@ -12,17 +12,17 @@
    "category": 80,
    "name": "Dragon Ball Super Fusion World",
    "groups": 55,
-   "items": 4574,
-   "withImage": 4574,
-   "bytes": 227983
+   "items": 4736,
+   "withImage": 4736,
+   "bytes": 235807
   },
   "pokemon": {
    "category": 3,
    "name": "Pokemon",
    "groups": 222,
-   "items": 33125,
-   "withImage": 33125,
-   "bytes": 1554610
+   "items": 33120,
+   "withImage": 33120,
+   "bytes": 1554709
   },
   "pokemon-japan": {
    "category": 85,
@@ -44,9 +44,9 @@
    "category": 68,
    "name": "One Piece Card Game",
    "groups": 92,
-   "items": 8042,
-   "withImage": 8042,
-   "bytes": 402824
+   "items": 8076,
+   "withImage": 8076,
+   "bytes": 404355
   },
   "fab": {
    "category": 62,
@@ -68,9 +68,9 @@
    "category": 1,
    "name": "Magic",
    "groups": 459,
-   "items": 121661,
-   "withImage": 121661,
-   "bytes": 5542742
+   "items": 121670,
+   "withImage": 121670,
+   "bytes": 5543206
   },
   "yugioh": {
    "category": 2,
