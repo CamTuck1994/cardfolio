@@ -1,10 +1,16 @@
-const { test: base, expect } = require('@playwright/test');
+const { test: playwright, expect } = require('@playwright/test');
+const { step, withSteps } = require('./steps');
+const { readFileSync } = require('fs');
+const base = withSteps(playwright);
+
+const FONT = [400, 500, 600, 700].map((w) => `@font-face{font-family:Inter;font-weight:${w};src:url(data:font/woff2;base64,${readFileSync(require.resolve(`@fontsource/inter/files/inter-latin-${w}-normal.woff2`), 'base64')})}`).join('');
 
 // Every test fails if the page logs a console error or throws.
 // Google Fonts is ignored: it is blocked in some test environments and is not app logic.
 // Tests never touch the real card database: by default it answers "no results".
 const test = base.extend({
   page: async ({ page }, use) => {
+    await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.fulfill({ contentType: 'text/css', body: FONT }));   // the app's real font, without using the network
     await page.route('**/api.tcgdex.net/**', (r) => r.fulfill({ json: [] }));
     await page.route('**/api.frankfurter.dev/**', (r) => r.abort());
     await page.route('**/data/catalog/**', (r) => r.fulfill({ status: 404, body: '' }));
@@ -20,4 +26,4 @@ const test = base.extend({
   },
 });
 
-module.exports = { test, expect };
+module.exports = { test, expect, step };

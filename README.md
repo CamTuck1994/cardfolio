@@ -1,5 +1,7 @@
 # Cardfolio
 
+[![Tests](https://github.com/CamTuck1994/cardfolio/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/CamTuck1994/cardfolio/actions/workflows/tests.yml?query=branch%3Amain)
+
 A trading card app for Pokémon collectors: track what your collection is worth, see real card images, and check whether a card's centring fits each grading company's published limits.
 
 **Live demo:** https://camtuck1994.github.io/cardfolio/
@@ -35,7 +37,7 @@ Grading criteria come from third-party sources that disagree. Check the links on
 Not affiliated with any grading company or card publisher.
 
 ## Automated tests
-330 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
+Over 350 Playwright checks run at desktop and phone sizes (`tests/`). They cover:
 - every page loads with no console errors and nothing scrolls sideways
 - charts, tooltips, time ranges and the table view
 - adding, sorting, removing and reloading cards, including a card named with HTML being shown as plain text
@@ -57,6 +59,13 @@ npm install
 npx playwright install chromium
 npm test
 ```
+
+### Steps, pictures and visual defects
+Every test lists its steps in plain English, with a picture of each step. To see them, sign in to GitHub, click the Tests badge at the top of this page, choose the newest run, then **Open the report with pictures**. It is kept for 30 days. To make one on your own computer, run `npm test`, then `npm run report`, and open `test-report.html`.
+
+Every step also checks that no text is cut off, overlapping or off the screen (`tests/visual.js`). If a run on `main` fails, each defect is raised as an issue, once.
+
+When you add a test, write `await step('What you do, and what should happen');` before the lines that do it. The words, picture and visual check follow automatically.
 
 ## Test management
 `/qa/` is a small test management site: an overview with pass rate and a run-by-run chart, every run with its failures, and a searchable test library with each test's history, pass rate and flaky flag.
