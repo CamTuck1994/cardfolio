@@ -93,5 +93,13 @@
    "catalogprices.spec.js"
   ],
   "title_match": "Wrong card"
+ },
+ {
+  "id": "REQ-12",
+  "title": "Every screen is readable at every size, with nothing cut off or overlapping",
+  "priority": "P1",
+  "files": [
+   "visual.spec.js"
+  ]
  }
 ]

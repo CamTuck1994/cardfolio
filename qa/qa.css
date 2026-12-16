@@ -64,4 +64,4 @@ svg.trend{width:100%;height:auto;display:block}
 .filters label{display:flex;gap:8px;align-items:center;color:var(--muted)}
 .line{border-bottom:1px solid var(--muted);height:34px;margin-bottom:10px}
 @media print{body{background:#fff;color:#000}.bar,.noprint,.tip,.skip{display:none!important}.panel,.tile{break-inside:avoid;border-color:#bbb;background:#fff}main{max-width:none;padding:0}:root{--ink:#000;--muted:#444;--surface:#fff;--sunk:#eee;--line:#ccc;color-scheme:light}}
-.nowrap{white-space:nowrap}@media(max-width:640px){.bar nav{flex:1 1 100%;flex-wrap:wrap;order:3}.bar nav a{padding:6px 10px}.rules li{display:block}}
+.nowrap{white-space:nowrap}@media(max-width:640px){.bar nav{flex:1 1 100%;flex-wrap:wrap;order:3}.bar nav a{padding:6px 10px}.rules li{display:block}.rules .mark{display:inline-block;margin-right:4px}.filters label{display:flex;gap:6px;align-items:center;max-width:100%}.filters select{min-width:0;flex:1 1 auto}}

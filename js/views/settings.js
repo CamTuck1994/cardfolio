@@ -73,7 +73,7 @@ export default function settings(root) {
       el('label', { class: 'field', for: 'cf-' + c, text: c + ' ' + conditionName(c).toLowerCase() }),
       el('input', { id: 'cf-' + c, type: 'number', min: '1', max: '100', step: '1', value: String(Math.round(f[c] * 100)), disabled: c === 'NM' ? true : null })));
     return el('div', null,
-      el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:8px 0' }, inputs),
+      el('div', { style: 'display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;align-items:end;margin:8px 0' }, inputs),
       el('p', { class: 'muted small', text: 'Percent of the Near mint price.' }),
       el('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
         el('button', { type: 'button', text: 'Save adjustments', onclick: () => {

@@ -5,9 +5,11 @@
     "serve": "python3 -m http.server 8123",
     "test": "playwright test",
     "record": "node scripts/record-run.js",
+    "report": "node scripts/picture-report.js",
     "test:record": "playwright test; node scripts/record-run.js"
   },
   "devDependencies": {
+    "@fontsource/inter": "5.3.2",
     "@playwright/test": "1.63.0"
   }
 }
