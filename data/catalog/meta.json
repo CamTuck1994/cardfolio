@@ -3,26 +3,26 @@
   "cyberpunk": {
    "category": 92,
    "name": "Cyberpunk TCG",
-   "groups": 15,
-   "items": 545,
-   "withImage": 545,
-   "bytes": 26810
+   "groups": 16,
+   "items": 554,
+   "withImage": 554,
+   "bytes": 27332
   },
   "dbs-fusion": {
    "category": 80,
    "name": "Dragon Ball Super Fusion World",
    "groups": 55,
-   "items": 4736,
-   "withImage": 4736,
-   "bytes": 235807
+   "items": 4741,
+   "withImage": 4741,
+   "bytes": 236067
   },
   "pokemon": {
    "category": 3,
    "name": "Pokemon",
    "groups": 222,
-   "items": 33120,
-   "withImage": 33120,
-   "bytes": 1554709
+   "items": 33134,
+   "withImage": 33134,
+   "bytes": 1555548
   },
   "pokemon-japan": {
    "category": 85,
@@ -36,25 +36,25 @@
    "category": 71,
    "name": "Lorcana TCG",
    "groups": 21,
-   "items": 4008,
-   "withImage": 4008,
-   "bytes": 215848
+   "items": 4009,
+   "withImage": 4009,
+   "bytes": 215902
   },
   "onepiece": {
    "category": 68,
    "name": "One Piece Card Game",
    "groups": 92,
-   "items": 8076,
-   "withImage": 8076,
-   "bytes": 404355
+   "items": 8125,
+   "withImage": 8125,
+   "bytes": 407045
   },
   "fab": {
    "category": 62,
    "name": "Flesh & Blood TCG",
    "groups": 111,
-   "items": 11293,
-   "withImage": 11293,
-   "bytes": 547832
+   "items": 11296,
+   "withImage": 11296,
+   "bytes": 547961
   },
   "dbs-ccg": {
    "category": 27,
@@ -68,33 +68,33 @@
    "category": 1,
    "name": "Magic",
    "groups": 459,
-   "items": 121670,
-   "withImage": 121670,
-   "bytes": 5543206
+   "items": 121701,
+   "withImage": 121701,
+   "bytes": 5545142
   },
   "yugioh": {
    "category": 2,
    "name": "YuGiOh",
    "groups": 662,
-   "items": 48359,
-   "withImage": 48359,
-   "bytes": 2545808
+   "items": 48361,
+   "withImage": 48361,
+   "bytes": 2545977
   },
   "digimon": {
    "category": 63,
    "name": "Digimon Card Game",
-   "groups": 108,
-   "items": 9992,
-   "withImage": 9992,
-   "bytes": 515091
+   "groups": 111,
+   "items": 10022,
+   "withImage": 10022,
+   "bytes": 516513
   },
   "swu": {
    "category": 79,
    "name": "Star Wars Unlimited",
-   "groups": 35,
-   "items": 9899,
-   "withImage": 9899,
-   "bytes": 569698
+   "groups": 37,
+   "items": 9909,
+   "withImage": 9909,
+   "bytes": 570413
   }
  }
 }
