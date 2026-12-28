@@ -4,25 +4,25 @@
    "category": 92,
    "name": "Cyberpunk TCG",
    "groups": 16,
-   "items": 554,
-   "withImage": 554,
-   "bytes": 27332
+   "items": 571,
+   "withImage": 571,
+   "bytes": 28330
   },
   "dbs-fusion": {
    "category": 80,
    "name": "Dragon Ball Super Fusion World",
-   "groups": 55,
-   "items": 4741,
-   "withImage": 4741,
-   "bytes": 236067
+   "groups": 58,
+   "items": 4823,
+   "withImage": 4823,
+   "bytes": 239787
   },
   "pokemon": {
    "category": 3,
    "name": "Pokemon",
    "groups": 222,
-   "items": 33134,
-   "withImage": 33134,
-   "bytes": 1555548
+   "items": 33141,
+   "withImage": 33141,
+   "bytes": 1556113
   },
   "pokemon-japan": {
    "category": 85,
@@ -36,17 +36,17 @@
    "category": 71,
    "name": "Lorcana TCG",
    "groups": 21,
-   "items": 4009,
-   "withImage": 4009,
-   "bytes": 215902
+   "items": 4011,
+   "withImage": 4011,
+   "bytes": 216003
   },
   "onepiece": {
    "category": 68,
    "name": "One Piece Card Game",
    "groups": 92,
-   "items": 8125,
-   "withImage": 8125,
-   "bytes": 407045
+   "items": 8131,
+   "withImage": 8131,
+   "bytes": 407297
   },
   "fab": {
    "category": 62,
@@ -59,34 +59,34 @@
   "dbs-ccg": {
    "category": 27,
    "name": "Dragon Ball Super CCG",
-   "groups": 108,
+   "groups": 109,
    "items": 12238,
    "withImage": 12238,
-   "bytes": 750155
+   "bytes": 750179
   },
   "mtg": {
    "category": 1,
    "name": "Magic",
-   "groups": 459,
-   "items": 121701,
-   "withImage": 121701,
-   "bytes": 5545142
+   "groups": 460,
+   "items": 121714,
+   "withImage": 121714,
+   "bytes": 5545846
   },
   "yugioh": {
    "category": 2,
    "name": "YuGiOh",
    "groups": 662,
-   "items": 48361,
-   "withImage": 48361,
-   "bytes": 2545977
+   "items": 48363,
+   "withImage": 48363,
+   "bytes": 2546135
   },
   "digimon": {
    "category": 63,
    "name": "Digimon Card Game",
    "groups": 111,
-   "items": 10022,
-   "withImage": 10022,
-   "bytes": 516513
+   "items": 10026,
+   "withImage": 10026,
+   "bytes": 516716
   },
   "swu": {
    "category": 79,
